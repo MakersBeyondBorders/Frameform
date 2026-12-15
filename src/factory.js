@@ -2,7 +2,7 @@
 // files retain nominal dimensions. Only the nested 3MF plates use calibration.
 const fabrication = (() => {
  const id='green-shoe.frameform.factory.v2';
- const version='Frameform v2.3.0';
+ const version='Frameform v2.4.0';
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const numeric=(x,d=2)=>Number(x.toFixed(d));
  const xmlNum=x=>String(numeric(x,9));

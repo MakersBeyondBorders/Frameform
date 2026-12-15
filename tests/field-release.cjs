@@ -30,7 +30,7 @@ const sample=a.kit('left'),full=a.exportAll();
 console.log('Nominal parts',a.trial(),'solid frame mass',a.solid());
 if(process.argv[2]){
  fs.mkdirSync(process.argv[2],{recursive:true});
- for(const [n,data] of Object.entries({'Frameform-Snap-Test-v2.3.0.zip':sample,'Frameform-Field-Frame-v2.3.0.zip':full,'Field-trial.frameform.json':file}))fs.writeFileSync(path.join(process.argv[2],n),data);
+ for(const [n,data] of Object.entries({'Frameform-Snap-Test-v2.4.0.zip':sample,'Frameform-Field-Frame-v2.4.0.zip':full,'Field-trial.frameform.json':file}))fs.writeFileSync(path.join(process.argv[2],n),data);
 }
 const right=side.map(([x,y])=>[x*.92,y*1.12]);
 const raw=JSON.parse(file);

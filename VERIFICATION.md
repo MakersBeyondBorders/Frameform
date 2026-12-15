@@ -1,6 +1,13 @@
-# Frameform v2.3.0 verification
+# Frameform v2.4.0 verification
 
 December 15, 2026 • Green Shoe Garage
+
+## Lens presets in 2.4.0
+
+- Rectangle, Square, Wayfarer and Aviator produced distinct contours, 1:1 sheet paths and front meshes with identical inputs of 51.23 × 38.67 mm and a 2.45 mm edge. Each exported 3MF opened in lib3mf with five build items and zero warnings.
+- Tests covered independent left and right choices, undo, redo, reloading a mixed pair, and canceling a replacement of a trace or saved stock. All 72 original field configurations and six single-eye fixtures matched the 2.3.0 model data byte for byte.
+- In desktop Chromium, selecting Aviator and downloading the complete 3MF triggered a browser download. The selection persisted when the app reopened. At simulated widths of 320, 360 and 390 CSS pixels, the six presets, Trace and Saved fit without horizontal overflow.
+- Run `node tests/easy-mode.cjs` with an optional existing output directory to save each new 3MF alongside the round test kit. The checks cover software only. No physical print, fit or retention test was performed.
 
 ## Easy Mode checks in 2.3.0
 

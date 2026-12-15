@@ -1,13 +1,14 @@
 // One SVG user unit equals one printed millimeter. Center the entire front,
 // not the bridge, so even unequal lenses fit portrait A4 or Letter paper.
-function easyFitSheet(info){
+function easyFitSheet(info,presetLabel){
  const mm=value=>Number(value.toFixed(2));
  const b=frameBounds(m.outer),x=91-(b.x0+b.x1)/2,y=45+(b.y0+b.y1)/2;
  const lensLabel=(side,loop)=>{
+   const label=presetLabel(side);
    const a=frameBounds(loop),cx=x+(a.x0+a.x1)/2;
    return '<g transform="translate('+cx+' 0)">'+
      '<text y="5" font-weight="700" font-size="4.1">Wearer’s '+side+'</text>'+
-     '<text y="84" font-weight="700">'+mm(a.w)+' × '+mm(a.h)+' mm</text>'+
+     '<text y="84" font-weight="700">'+(label?label+' · ':'')+mm(a.w)+' × '+mm(a.h)+' mm</text>'+
      '<text y="89">Max edge '+SnapRim.thick(p.field[side])+' mm</text></g>';
  };
  const reach=p.asym?'Left '+p.temple+' / Right '+p.templeR:p.temple;
@@ -15,7 +16,7 @@ function easyFitSheet(info){
  info.innerHTML=`
   <div style="width:182mm;margin:auto;color:#151515;line-height:1.3;font-size:10pt">
    <div style="display:flex;justify-content:space-between;border-bottom:.5mm solid;padding-bottom:2mm;font-weight:700">
-    <span>Frameform v2.3.0 · Green Shoe Garage</span><span>Easy Mode · Bench prototype</span>
+    <span>Frameform v2.4.0 · Green Shoe Garage</span><span>Easy Mode · Bench prototype</span>
    </div>
    <h1 style="font-size:18pt;line-height:1.1;margin:4mm 0 2mm"></h1>
    <div style="display:flex;align-items:center;gap:6mm;border-bottom:.25mm solid;padding:2mm 0 4mm">

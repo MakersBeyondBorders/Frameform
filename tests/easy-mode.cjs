@@ -232,3 +232,73 @@ function extras(){
  console.log('PASS compact and oversized plates, fit kit, recovery, lens stock, mirrored trace and copy to editor.');
 }
 extras();
+
+// Hold lens dimensions constant so differences come from the selected profile.
+function standardOutlines(){
+ const {w,click,set,state,get,draw,checkEasy,download}=launch('#easy');
+ const ids=['rectangle','square','wayfarer','aviator'];
+ const frontMeshes=new Set(),paperPaths=new Set(),contours=new Set();
+ const selected=(get,id)=>assert.equal(get('#ez-'+id).getAttribute('aria-pressed'),'true',id);
+ const saveDir=process.argv[2],capture=w.captureFile;
+ let saved,expected;
+ try{
+  set('#ez-edge',2.45);
+  for(const id of ids){
+   click('#ez-'+id);selected(get,id);
+   assert(!get('#ez-wrap-width').hidden&&!get('#ez-wrap-height').hidden);
+   set('#ez-width',51.23);set('#ez-height',38.67);
+   selected(get,id);draw();checkEasy();
+   const d=state(),loop=d.trace.left;
+   assert.deepEqual(loop,d.trace.right);
+   assert.deepEqual(d.field.left.edges,[2.45,2.45,2.45,2.45]);
+   const span=i=>Math.max(...loop.map(p=>p[i]))-Math.min(...loop.map(p=>p[i]));
+   assert(Math.abs(span(0)-51.23)<1e-5&&Math.abs(span(1)-38.67)<1e-5,id);
+   contours.add(JSON.stringify(loop));
+   w.inspect.prepareSheet();
+   const outline=get('#sheet svg path[d*="ZM"]');
+   assert(outline.closest('svg').textContent.includes('51.23 × 38.67'));
+   paperPaths.add(outline.getAttribute('d'));
+   if(saveDir)w.captureFile=(name,bytes)=>{
+    fs.writeFileSync(require('node:path').join(saveDir,id+'.3mf'),Buffer.from(bytes));
+    capture(name,bytes);
+   };
+   const plate=download('#ez-download','.3mf');
+   const xml=[...plate].find(([key])=>key.endsWith('.model'))[1].toString();
+   assert.deepEqual([...xml.matchAll(/partnumber="([^"]+)"/g)].map(m=>m[1]).sort(),parts);
+   const front=xml.match(/partnumber="front"[^>]*><mesh><vertices>([\s\S]+?)<\/vertices>/);
+   assert(front,'Missing front geometry for '+id);frontMeshes.add(front[1]);
+  }
+  for(const set of [contours,paperPaths,frontMeshes])assert.equal(set.size,ids.length);
+  const left=state().trace.left;
+  click('#ez-right');click('#ez-rectangle');set('#ez-height',35.1);
+  expected=state();
+  assert.deepEqual(expected.trace.left,left);
+  assert.notDeepEqual(expected.trace.right,left);
+  click('#undo');click('#redo');assert.deepEqual(state(),expected);
+  w.dispatchEvent(new w.Event('pagehide'));saved=w.localStorage.getItem(easyKey);
+ }finally{w.close()}
+ const restored=launch('#easy',{[easyKey]:saved});
+ try{
+  restored.checkEasy();assert.deepEqual(restored.state(),expected);
+  restored.click('#ez-left');selected(restored.get,'aviator');
+  restored.click('#ez-right');selected(restored.get,'rectangle');
+ }finally{restored.w.close()}
+
+ // Protect a custom, sheared contour and an independently saved stock entry.
+ const job=JSON.parse(saved),d=job.design;
+ const skew=d.trace.left.map(([x,y])=>[x+.05*y,y]);
+ const minX=Math.min(...skew.map(([x])=>x));
+ d.trace.left=skew.map(([x,y])=>[x-minX,y]);
+ d.field.right.id='STOCK-8';
+ const custom=launch('#easy',{[easyKey]:JSON.stringify(job)});
+ try{
+  for(const [side,kind] of [['left','trace'],['right','stock']]){
+   custom.click('#ez-'+side);selected(custom.get,kind);
+   const before=custom.state();
+   custom.click('#ez-square');assert(custom.get('#dialog').open);
+   custom.click('#actions button:first-child');assert.deepEqual(custom.state(),before);
+  }
+ }finally{custom.w.close()}
+ console.log('PASS four standard outlines, fractional dimensions, independent eyes, reload, trace and stock protection, distinct fit sheets and 3MF meshes.');
+}
+standardOutlines();

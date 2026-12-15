@@ -40,7 +40,7 @@ function draw(name){
 }
 const find=s=>doc.querySelector(s);
 const click=s=>{assert(find(s),s);find(s).click();assert.deepEqual(errors,[])};
-assert(find('footer').textContent.includes('Frameform v2.3.0'));
+assert(find('footer').textContent.includes('Frameform v2.4.0'));
 const set=(key,v)=>{const el=find(key);el.value=v;el.dispatchEvent(new w.Event('change'));assert.deepEqual(errors,[])};
 click('#fieldTab');click('#fd-start');
 assert(api.state().field);

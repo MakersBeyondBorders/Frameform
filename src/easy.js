@@ -9,6 +9,35 @@ const Easy=(()=>{
  const eqPair=()=>same(p.trace.left,p.trace.right)&&same(p.field.left,p.field.right)&&same(p.trace.meta.left,p.trace.meta.right);
  const fmt=n=>String(+n.toFixed(3));
  const ellipse=(w,h)=>LensLab.normalize(pointsOf(120,i=>[w/2*Math.cos(i*Math.PI/60),h/2*Math.sin(i*Math.PI/60)]));
+ // Keep the saved contour authoritative, including old 2.3 projects. No project
+ // migration or new template ID is required. Width and height are in millimeters.
+ const presets={
+   round:{label:'Round',height:48},
+   oval:{label:'Oval',height:38},
+   rectangle:{label:'Rectangle',profile:'Square',height:35},
+   square:{label:'Square',profile:'Soft square',height:44},
+   wayfarer:{label:'Wayfarer',profile:'Wayfarer',height:39},
+   aviator:{label:'Aviator',profile:'Aviator',height:46}
+ };
+ const kinds=Object.keys(presets);
+ const known=new WeakMap(),suggested=new WeakSet();
+ function contour(kind,w,h){
+   const shape=presets[kind].profile;
+   return shape?LensLab.normalize(aperture({shape,width:w,height:h,bridge:0})):ellipse(w,h);
+ }
+ function identify(q,w,h){
+   if(known.has(q))return known.get(q);
+   // A hand trace can have the same bounding box as a preset. Match every point.
+   const kind=kinds.find(k=>{
+    const shape=presets[k].profile;
+    if(!shape&&((k==='round')!==(w===h)))return false;
+    if(q.length!==(shape?profiles[shape].length*10:120))return false;
+    const generated=contour(k,w,h);
+    return generated.every(([x,y],i)=>x===q[i][0]&&y===q[i][1]);
+   })||'trace';
+   known.set(q,kind);
+   return kind;
+ }
  function fresh(num=1){
   const loop=ellipse(48,48),name='Field pair '+String(num).padStart(2,'0');
   const trace=validateTrace({left:loop,right:loop,linked:true});
@@ -41,7 +70,7 @@ const Easy=(()=>{
   try{
     const raw=localStorage.getItem(key);
     if(raw)base.p=editable(parseProject(raw));
-    else localStorage.setItem(key,JSON.stringify({app:'Frameform',version:'2.3.0',schema:3,units:'mm',design:base.p}));
+    else localStorage.setItem(key,JSON.stringify({app:'Frameform',version:'2.4.0',schema:3,units:'mm',design:base.p}));
   }catch{
    base.corrupt=true;base.warn=true;base.status='Check local save';
    notify('Could not restore the Easy Mode draft. Use the save icon to keep a file copy.');
@@ -86,14 +115,16 @@ const Easy=(()=>{
  function button(k,label,image='',cls=''){
   return '<button type="button" id="ez-'+k+'" class="'+cls+'">'+(image?'<i>'+icon(image)+'</i>':'')+'<span>'+label+'</span></button>';
  }
- function shape(k,label,rx,ry){
-  return '<button type="button" id="ez-'+k+'"><svg viewBox="0 0 46 32" aria-hidden="true"><ellipse cx="23" cy="16" rx="'+rx+'" ry="'+ry+'"/></svg>'+label+'</button>';
+ function shape(k){
+  const {label,height}=presets[k],w=48;
+  const path=pathSVG(contour(k,w,height));
+  return '<button type="button" id="ez-'+k+'"><svg viewBox="-3 -'+(height/2+3)+' 54 '+(height+6)+'" aria-hidden="true"><path d="'+path+'" transform="scale(1 -1)" vector-effect="non-scaling-stroke"/></svg><span>'+label+'</span></button>';
  }
  function buildUI(){
   $('ez-panel').innerHTML=
    '<section class="ez-section"><div class="ez-row"><h2 id="ez-title" tabindex="-1">Lens measurements</h2>'+button('measure','How to measure','help','ez-link')+'</div>'+
    '<div class="ez-eyes" role="group" aria-label="Lenses to edit">'+button('both','Both lenses')+button('left','Left')+button('right','Right')+'</div>'+
-   '<div class="ez-shapes" role="group" aria-label="Lens outline">'+shape('round','Round',13,13)+shape('oval','Oval',20,13)+button('trace','Trace','trace')+button('stock','Saved','library')+'</div>'+
+   '<div class="ez-shapes" role="group" aria-label="Lens outline">'+kinds.map(shape).join('')+button('trace','Trace','trace')+button('stock','Saved','library')+'</div>'+
    '<p id="ez-outline" hidden></p><div class="ez-inputs" id="ez-size">'+num('width')+num('height')+num('edge')+'</div>'+
    '<p class="ez-note" id="ez-description"></p><button id="ez-record" class="ez-link" type="button" hidden>Edit lens record</button></section>'+
    '<section class="ez-section"><div class="ez-row"><h2>Frame fit</h2>'+button('paper','1:1 fit sheet','printer','ez-link')+'</div>'+
@@ -113,16 +144,16 @@ const Easy=(()=>{
  }
  function lens(side){
    const q=p.trace[side],{w,h}=LensLab.bounds(q),r=p.field[side];
-   const exact=q.length===120&&same(q,ellipse(w,h));
    const stored=!!r.id;
-   const kind=stored?'stock':!exact?'trace':w===h&&!ovalOverride?'round':'oval';
+   let kind=stored?'stock':identify(q,w,h);
+   if(kind==='round'&&ovalOverride&&targets().includes(side))kind='oval';
    const multi=new Set(r.edges).size>1;
    return {kind,w,h,edge:SnapRim.thick(r),multi,stored,id:r.id};
  }
  function blocked(text,which=''){
   invalid=which;el('error').textContent=text;
   for(const k of Object.keys(specs))el(k).setAttribute('aria-invalid',String(which===k));
-  for(const k of ['download','zip','paper','help','trace','stock','record','both','left','right','round','oval'])el(k).disabled=!!text;
+  for(const k of ['download','zip','paper','help','trace','stock','record','both','left','right',...kinds])el(k).disabled=!!text;
   for(const k of Object.keys(specs))el(k).disabled=!!which&&which!==k;
   if(text){
     el('parts').textContent='Check measurements';
@@ -157,14 +188,15 @@ const Easy=(()=>{
   if(!typing)ovalOverride=false;
   const side=target(),a=lens(side),custom=a.stored||a.kind==='trace';
   for(const k of ['both',...sides])el(k).setAttribute('aria-pressed',eye===k);
-  for(const k of ['round','oval','trace','stock'])el(k).setAttribute('aria-pressed',a.kind===k);
-  el('wrap-height').hidden=a.kind!=='oval';
+  const twoAxes=!custom&&a.kind!=='round';
+  for(const k of [...kinds,'trace','stock'])el(k).setAttribute('aria-pressed',a.kind===k);
+  el('wrap-height').hidden=!twoAxes;
   el('wrap-width').hidden=custom;
   el('outline').hidden=!custom;
   el('outline').textContent=(a.stored?a.id:'Traced outline')+' · '+fmt(a.w)+' × '+fmt(a.h)+' mm';
   el('width').max=a.kind==='round'?50:60;
   el('label-width').textContent=a.kind==='round'?'Diameter':'Width';
-  el('size').classList.toggle('ez-three',a.kind==='oval');
+  el('size').classList.toggle('ez-three',twoAxes);
   el('size').classList.toggle('ez-custom',custom);
   for(const [k,v] of Object.entries({width:a.w,height:a.h,edge:a.edge,bridge:p.bridge,temple:p.temple})){
     if(typing!==k)el(k).value=fmt(v);
@@ -174,8 +206,9 @@ const Easy=(()=>{
   el('record').textContent='Edit '+side+' lens record';
   const other=side==='left'?'right':'left',b=lens(other);
   const sample=a.kind==='round'&&a.w===48&&a.edge===2;
-  const note=eye==='both'?(sample?'Example sizes. Enter your measurements.':'Measure both lenses. Trace other shapes.'):
-    sideTitle(other)+' lens · '+fmt(b.w)+' × '+fmt(b.h)+' mm · '+fmt(b.edge)+' mm edge';
+  const note=eye==='both'?(sample?'Example sizes. Enter your measurements.':
+    presets[a.kind]?.profile?'Check the 1:1 outline against each lens. Trace if it differs.':'Measure both lenses. Trace other shapes.'):
+    sideTitle(other)+' · '+(presets[b.kind]?.label||(b.stored?'Saved':'Traced'))+' · '+fmt(b.w)+' × '+fmt(b.h)+' mm · '+fmt(b.edge)+' mm edge';
   el('description').textContent=note+(a.multi?' Edge varies. Check for movement.':'')+
    (a.kind==='round'?' Round lenses can rotate.':'');
   plan();
@@ -188,14 +221,14 @@ const Easy=(()=>{
  }
  function sheet(info){
   if(!m||invalid){info.textContent='Check all measurements before printing the fit sheet.';return}
-  easyFitSheet(info);
+  easyFitSheet(info,side=>presets[lens(side).kind]?.label||'');
  }
- function setLens(n,eyes,w,h,edge){
+ function setLens(n,eyes,w,h,edge,kind,replace=false){
   const trace={...n.trace,meta:{...n.trace.meta}},f={...n.field};
   for(const s of eyes){
    if(w!==null){
-    trace[s]=ellipse(w,h);trace.meta[s]={};
-    f[s]={...n.field[s],edges:n.field[s].edges.slice()};
+    trace[s]=contour(kind,w,h);trace.meta[s]={};
+    f[s]={...(replace?SnapRim.fresh()[s]:n.field[s]),edges:n.field[s].edges.slice()};
    }
    if(edge!=null)f[s]={...f[s],edges:Array(4).fill(edge)};
    FieldRecords.checkMark(f[s],trace[s]);
@@ -214,7 +247,7 @@ const Easy=(()=>{
    let next=p;
    if(k==='bridge'||k==='temple')next={...p,[k]:v,...(k==='temple'?{templeR:v}:{})};
    else if(k==='edge')next=setLens(p,targets(),null,null,v);
-   else next=setLens(p,targets(),k==='width'?v:a.w,a.kind==='round'?v:k==='height'?v:a.h,null);
+   else next=setLens(p,targets(),k==='width'?v:a.w,a.kind==='round'?v:k==='height'?v:a.h,null,a.kind);
    blocked('');
    if(same(p,next))sync();else change(next,true);
   }catch(e){blocked(e.message,k)}
@@ -237,18 +270,22 @@ const Easy=(()=>{
  function choose(kind){
   const a=lens(target());
   if(kind===a.kind)return;
+  // Offer starter heights while browsing from a circle. After the operator
+  // enters dimensions, preserve both across non-round shape changes.
+  const round=kind==='round',start=a.kind==='round'||suggested.has(p.trace[target()]);
+  const w=round&&a.w>50?48:+a.w.toFixed(2);
+  const h=round?w:start||kind==='oval'&&w===+a.h.toFixed(2)?presets[kind].height:+a.h.toFixed(2);
   function replace(){
-    ovalOverride=false;
-    const w=kind==='round'?(a.w<=50?a.w:48):a.w;
-    const h=kind==='round'?w:a.w===a.h?38:a.h;
-    const next=setLens(p,targets(),w,h,null);
-    for(const side of targets())next.field[side]={...SnapRim.fresh()[side],edges:next.field[side].edges};
-    change(next);sync();
-    if(kind==='round'&&a.w>50)notify('Round lenses take 42–50 mm. Enter the actual diameter in place of 48 mm.');
-    el('width').focus();el('width').select();
+    try{
+     const next=setLens(p,targets(),w,h,null,kind,true);
+     if(!round&&start)for(const side of targets())suggested.add(next.trace[side]);
+     ovalOverride=false;
+     change(next);
+     if(round&&a.w>50)notify('Round lenses take 42–50 mm. Enter the actual diameter in place of 48 mm.');
+    }catch(e){notify(e.message);return false}
   }
-  if(['stock','trace'].includes(a.kind)||targets().some(s=>p.field[s].cx!==null||p.field[s].axis!==null||p.field[s].note)){
-   dialog('Replace the outline?','<p>Switch to a standard shape and clear marks on the selected lens or lenses. Edge thickness is kept. Saved stock stays intact.</p>',[['Cancel'],['Replace',replace,'action']]);
+  if(['stock','trace'].includes(a.kind)||targets().some(s=>p.field[s].cx!==null||p.field[s].axis!==null||p.field[s].note||p.trace.meta[s].reference)){
+   dialog('Replace the outline?','<p>Use '+presets[kind].label+' at '+w+' × '+h+' mm and clear marks on the selected lens or lenses? Edge thickness is kept. Saved stock stays intact.</p>',[['Cancel'],['Replace',replace,'action']]);
   }else replace();
  }
  function traceEdited(next,side){
@@ -284,7 +321,7 @@ const Easy=(()=>{
     '<path fill="none" stroke="#213832" stroke-width="1.2" d="M32 17v12m0-6h140m0-6v12M182 33h12m-6 0v82m-6 0h12M249 17v12m0-6h19m0-6v12"/>'+
     '<g fill="#162d28" font-size="13" font-weight="700" text-anchor="middle"><text x="102" y="14">Width</text><text x="258" y="14">Thickest edge</text><text transform="translate(204 74) rotate(-90)">Height</text><text x="102" y="132">Front</text><text x="258" y="132">Side</text></g></svg>'+
     '<p>Measure each loose lens in millimeters. Keep the top up. Select <b>Both lenses</b> only when the outlines and edge measurements match. Left and right are as worn.</p>'+
-    '<p><b>Round</b> uses one diameter, 42–50 mm. <b>Oval</b> uses an ellipse, 42–60 mm wide and 30–50 mm high. Use <b>Trace</b> for any other outline. Width and height alone cannot capture its shape.</p>'+
+    '<p><b>Round</b> uses a diameter of 42–50 mm. For <b>Oval, Rectangle, Square, Wayfarer</b> or <b>Aviator</b>, enter the full width (42–60 mm) and height (30–50 mm). These shapes are starting points. Compare the entire edge to the 1:1 fit sheet. Use <b>Trace</b> if the contour differs.</p>'+
     '<p>Measure the edge at the top, bottom, nose and outer side. Enter the thickest measurement, 0.8–5.6 mm. If the edge varies, use each side’s lens record. The flat pocket may allow movement.</p>'+
     '<p><b>Lens gap</b> is the distance between the two inside lens edges. Measure <b>arm reach</b> straight back from the rear of the front to the tip.</p>'+
     '<p class="notice">Check the 50 mm scale on the fit sheet. A 2D outline cannot verify lens curvature, bevel, retention or optical alignment.</p>',[['Close']]);
@@ -340,7 +377,7 @@ const Easy=(()=>{
   el('trace').onclick=()=>reclaimDialog(target());
   el('paper').onclick=()=>{if(ready())printSheet()};
   for(const k of ['both',...sides])el(k).onclick=()=>selectEye(k);
-  for(const k of ['round','oval'])el(k).onclick=()=>choose(k);
+  for(const k of kinds)el(k).onclick=()=>choose(k);
   for(const k of Object.keys(specs)){
    const input=el(k);
    input.onfocus=()=>input.select();

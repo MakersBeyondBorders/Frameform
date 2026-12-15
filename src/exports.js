@@ -118,7 +118,7 @@ function binarySTL(mesh) {
   if (!check.valid) throw new Error(check.error);
   const bytes = new Uint8Array(84 + 50 * mesh.f.length);
   const data = new DataView(bytes.buffer);
-  bytes.set(new TextEncoder().encode('Frameform v2.3.0 | Green Shoe Garage | millimeters'));
+  bytes.set(new TextEncoder().encode('Frameform v2.4.0 | Green Shoe Garage | millimeters'));
   data.setUint32(80, mesh.f.length, true);
   const p = mesh.v.map(v => v.map(Math.fround));
   let offset = 84;

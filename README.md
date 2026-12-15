@@ -1,4 +1,4 @@
-# Frameform v2.3.0
+# Frameform v2.4.0
 
 Green Shoe Garage • Eyeglass frame designer • December 15, 2026
 
@@ -6,10 +6,10 @@ Open **dist/index.html** in a current desktop browser or copy the contents of **
 
 ## Easy Mode for field teams
 
-Open **Frameform-Easy-v2.3.0.html** in a browser before leaving the workshop. It runs offline and starts in Easy Mode. On a hosted copy, select **Easy Mode** or bookmark the app URL ending in `#easy`. The full editor is still available.
+Open **Frameform-Easy-v2.4.0.html** in a browser before leaving the workshop. It runs offline and starts in Easy Mode. On a hosted copy, select **Easy Mode** or bookmark the app URL ending in `#easy`. The full editor is still available.
 
 1. **Measure both loose lenses.** The 48 mm circles and 2 mm edges are examples. Use **Both lenses** only for matching outlines and thicknesses. Otherwise enter **Left** and **Right** separately as worn. Measure the edge at the top, bottom, nose and outer side. Use the maximum. For four readings or notes, select one side and choose **Edit lens record**.
-2. **Match the outline.** Round takes a diameter of 42–50 mm. Oval takes an elliptical width of 42–60 mm and height of 30–50 mm. Use **Trace** for other supported smooth convex shapes. Calibrate a flat photo or import one outline. **Saved** loads stock one side at a time. The model uses a flat seat and supports a maximum edge thickness of 0.8–5.6 mm in 0.05 mm steps. A circle can rotate.
+2. **Match the outline.** Round takes a diameter of 42–50 mm. For **Oval**, **Rectangle**, **Square**, **Wayfarer** and **Aviator**, enter a width of 42–60 mm and a height of 30–50 mm. You can select a different outline to compare the same measurements. Each preset is a starting point. Check the entire perimeter against the fit sheet. Use **Trace** for other supported smooth convex shapes. Calibrate a flat photo or import one outline. **Saved** loads stock one side at a time. The model uses a flat seat and supports a maximum edge thickness of 0.8–5.6 mm in 0.05 mm steps. A circle can rotate.
 3. **Check frame fit.** Measure the gap between lens edges and straight arm reach on a reference frame. Choose **1:1 fit sheet** and print at 100% on portrait A4 or Letter. Verify the 50 mm scale, then compare the actual lenses to the solid lines. Check pockets and ring engagement with non-optical blanks using **Test & assembly**.
 4. **Set the printer bed.** Tap the bed size next to the part count. Choose a preset or enter the printer’s usable dimensions. **Download frame** gives one 3MF or one ZIP with all the plates. Open each plate in your slicer, check units, compensation, material, support and layers, then produce the toolpaths for your printer. If any part exceeds the bed, the app offers nominal STLs and withholds a partial plate.
 5. **Check the assembly.** The front, two arms and two retaining rings print separately. The fixed arm tabs require a compatible bond after testing. Keep adhesive off lenses and rings. **All files · ZIP** includes the project, STLs, diagrams and full build notes. See the test instructions below before handling any real optics.
