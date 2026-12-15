@@ -261,6 +261,7 @@ const LensLab=(()=>{
 function validateTrace(trace){return LensLab.validate(trace)}
 function reclaimDialog(selectedEye){
  if(!m){notify('Choose a frame shape before editing its openings.');return}
+ if(p.field&&!['left','right'].includes(selectedEye))selectedEye=fieldSide;
  const L=LensLab, root=$('dialog'), id=s=>$('rl'+s), err=msg=>{throw Error(msg)};
  const make=(side,q)=>{
    const v=p.trace?.meta?.[side]||{}, offset=v.offset||0;
@@ -328,14 +329,14 @@ function reclaimDialog(selectedEye){
         two(labelNum('Width','Width',51,42,60,.01),labelNum('Height','Height',39,30,50,.01))+
         two(labelNum('Offset','Allowance',0,-1,1,.01),labelNum('Angle','Rotation °',0,-180,180,.1))+
         '<div class="rlTools">'+btn('Flip','Flip horizontally')+btn('Refit','Refit curve')+'</div>'+
-        '<p class="small">Positive allowance expands the opening on each side. Both eyes are shown with the nose at left.</p>'+
+        (p.field?'<p class="small">For an actual-size trace, leave allowance at zero. Ring fit adds the side gap separately. Both drawings show the nose at left.</p>':'<p class="small">Positive allowance expands the opening on each side. Both eyes are shown with the nose at left.</p>')+
         '<div '+(p.field?'hidden':'')+'><h3>Rim groove <span>both eyes · mm</span></h3>'+
         two(labelNum('Groove','Depth',p.groove,0,.8,.1),labelNum('Bevel','Center shift',p.bevel||0,-.5,.5,.1))+
         '<p class="small">Positive shift moves the V toward the front face.</p></div>'+
-        '<details><summary>Lens record &amp; files</summary>'+
-        labelNum('Edge','Edge thickness, mm',0,0,20,.01)+
+        '<details><summary>'+(p.field?'Reference &amp; files':'Lens record &amp; files')+'</summary><div '+(p.field?'hidden':'')+'>'+
+        labelNum('Edge','Edge thickness, mm',0,0,20,.01)+'</div>'+
         '<label>Reference mark<input type="text" maxlength="80" id="rlNote" placeholder="e.g. notch at top, left eye"></label>'+
-        '<p class="small">The record stays with this eye. Thickness here is only a note. Enter four edge measurements under Field → Lens &amp; stock.</p>'+
+        (p.field?'<p class="small">Set edge thickness in the Field panel after applying the outline.</p>':'<p class="small">This note stays with the eye. Field Mode can use thickness as a starting value.</p>')+
         '<div class="rlTools">'+btn('Svg','Save SVG')+btn('Dxf','Save DXF')+'</div></details>'+
       '</div><div class="rlControls" id="rlPhotoGuide" hidden>'+
        '<h3>Photo scale <span>mm</span></h3>'+
@@ -350,7 +351,7 @@ function reclaimDialog(selectedEye){
       '<p class="small rlSafety">A 2D contour cannot establish edge curvature, lens retention or optical alignment. Check a single rim first and have an optician verify the fit.</p></div>';
  const actions=[['Cancel']];
  if(p.trace)actions.push(['Unlock shape',()=>{change({...p,trace:null});notify('Preset dimensions restored. Undo to recover your trace.')}]);
- actions.push(['Apply & lock',()=>{
+ actions.push([p.field?'Apply outlines':'Apply & lock',()=>{
    try{
      if(photo)err('Use the traced curve or discard the photo before applying.');
      if(root.querySelector('#rlConfig input:invalid'))err('Complete the highlighted fields or reset this eye.');
@@ -367,10 +368,16 @@ function reclaimDialog(selectedEye){
      const groove=read('Groove','Groove depth',0,.8),bevel=read('Bevel','Center shift',-.5,.5);
      const updated={...p,trace:validateTrace(trace),groove,bevel};
      if(change(updated)===false)return false;
-     notify(p.field?'Outline locked. Recheck the lens marks and edge measurements in Field.':'Custom openings locked. Check each eye with a test rim.');
+     if(p.field){fieldSide=side;updateField();if(currentPanel==='field')fieldCamera()}
+     notify(p.field?sideTitle(side)+' outline applied. Check its thickness in Field.':'Custom openings locked. Check each eye with a test rim.');
    }catch(e){message(e.message,true);return false}
  },'action']);
- dialog('Lens outlines',content,actions);
+ dialog(p.field?'Trace lens outlines':'Lens outlines',content,actions);
+ if(p.field){
+   // Keep the same editor and camera workflow. Lead with the source options.
+   id('Lab').querySelector('.rlCol').prepend(id('Imports'));
+   id('Imports').insertAdjacentHTML('afterbegin','<p class="small">Start with a photo or file, or adjust the outline below.</p>');
+ }
  const canvas=id('Canvas'),ctx=canvas.getContext('2d'),host=id('Lab'),applyButton=$('actions').lastElementChild;
  function msgReset(){message('')}
  function message(s,bad=false){if(!isOpen||!id('Message'))return;id('Message').textContent=s;id('Message').classList.toggle('error',bad)}

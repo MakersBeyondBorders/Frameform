@@ -56,6 +56,7 @@ function activatePanel(name){
  document.querySelectorAll('.toolPage').forEach(el=>el.hidden=el.id!==name);
  if(name==='fit')$('templeFit').prepend($('c-temple'));else $('basic').append($('c-temple'));
  if(name!=='build'&&foldAngle){stopPose();requestDraw()}
+ fd('tray').hidden=name!=='field'||!p.field;
  if(name==='field'&&p.field){updateField();fieldCamera()}
  else if(prev==='field'&&name!=='field'){stopPose();setView('3D')}
  $('scroll').scrollTop=0;

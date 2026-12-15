@@ -9,7 +9,7 @@ function mass(q,r) {
  }
  return value*r.density/6000;
 }
-function projectJSON(){return JSON.stringify({app:'Frameform',version:'2.1.0',schema:p.field?3:2,units:'mm',design:p},null,2)}
+function projectJSON(){return JSON.stringify({app:'Frameform',version:'2.2.0',schema:p.field?3:2,units:'mm',design:p},null,2)}
 function parseProject(raw){
  if(typeof raw!=='string'||raw.length>1048576)throw Error('Choose a Frameform JSON file smaller than 1 MB.');
  let doc;
@@ -18,7 +18,7 @@ function parseProject(raw){
  const d=doc.schema===1?{...defaults,...doc.design,templeR:doc.design.temple}:doc.design;
  if(doc.schema===1&&['width','height','bridge','temple','depth','drop','gap','groove','rim','color','shape'].some(key=>!Object.hasOwn(doc.design,key)))throw Error('Incomplete legacy project.');
  if(typeof d.name!=='string'||!d.name.trim()||d.name.length>48||/[\x00-\x1F]/.test(d.name))throw Error('The frame needs a valid name of up to 48 characters.');
- if(d.shape!==null&&(typeof d.shape!=='string'||!Object.hasOwn(profiles,d.shape)))throw Error('This frame shape is not supported by v2.1.0.');
+ if(d.shape!==null&&(typeof d.shape!=='string'||!Object.hasOwn(profiles,d.shape)))throw Error('This frame shape is not supported by v2.2.0.');
  if(typeof d.color!=='string'||!/^#[\da-f]{6}$/i.test(d.color))throw Error('Invalid frame color in this project.');
  const out={name:d.name.trim(),...defaults,shape:d.shape,color:d.color.toLowerCase()};
  if(!['Arch','Keyhole','Saddle'].includes(d.bridgeStyle))throw Error('Unsupported bridge shape.');
@@ -68,7 +68,7 @@ function problem(title,msg){
  $('body').firstElementChild.textContent=msg;
 }
 function replaceWith(next,msg){
- change(next);if(!next.shape)activatePanel('design');setView('3D');notify(msg+' You can undo this change.');
+ if(change(next)===false)return;if(next.field)showField();else if(!next.shape||currentPanel==='field')activatePanel('design');setView('3D');notify(msg+' You can undo this change.');
  if(document.body.classList.contains('expanded'))$('expand').click();
 }
 function loadFile(f){
@@ -103,9 +103,9 @@ function guide(){
  (m?'<p class="small">The mounting centers are '+(m.cx+m.cxR).toFixed(1)+' mm apart. Splay and tilt can change the actual tip positions.</p>':'')+
  '<h3>Check the joint first</h3><p>In Build, choose Test kit. Slice both samples in millimeters at 100%. The front lies face down. Print each arm on its broad side and check for support under the raised tab.</p>'+
  '<p>Try the tab in the slot without forcing it. Increase the per-side clearance if tight, reduce it if loose. Print the full set when the sample fits. Remove rough edges and insert the tabs from behind. A slip fit needs a material-compatible bond for retention.</p>'+
- (p.field?'<h3>Snap-in prototype</h3><p>Open Field to test one pocket first. Check the assembly guide and compare the three marked rings.</p>':'')+
- '<h3>Selected joints</h3><p>'+hingeHelp(p)+'</p><h3>Lens interface</h3><p>An optional V-groove is a starting profile for a lab discussion. No lenses or prescription data are generated. Do not force existing lenses into the rim. Colors are saved in JSON and 3MF. STL carries geometry only.</p>'+
- '<p class="notice">'+warning+'</p><p class="small">Frameform v2.1.0 · Green Shoe Garage</p>',
+ (p.field?'<h3>Snap-in prototype</h3><p>In Field, select the wearer’s eye, trace its outline and set edge thickness. Test one pocket with a dummy blank. Download full frame gives you all the plates. Choose All frame files for STLs, guides and editable project data.</p>':'')+
+ '<h3>Selected joints</h3><p>'+hingeHelp(p)+'</p><h3>Lens interface</h3><p>'+(p.field?'The pockets are flat. Check curvature, bevel and rotation separately.':'An optional V-groove is a starting profile for a lab discussion.')+' No lenses or prescription data are generated. Do not force existing lenses into the rim. Colors are saved in JSON and 3MF. STL carries geometry only.</p>'+
+ '<p class="notice">'+warning+'</p><p class="small">Frameform v2.2.0 · Green Shoe Garage</p>',
  m?[['Close'],['Print fit sheet',()=>{setTimeout(printSheet,100)},'action']]:[['Close']]);
 }
 function outlineSVG(q){
@@ -117,7 +117,7 @@ function printSheet(){if(m){prepareSheet();window.print()}}
 function prepareSheet(){
  if(!m){$('sheet').textContent='Frameform · Choose a frame shape to print a fit sheet.';return}
  const info=$('sheet');
- info.innerHTML='<h2>Green Shoe Garage &nbsp; / &nbsp; Frameform v2.1.0 &nbsp; / &nbsp; Fit sheet</h2><h1></h1>'+
+ info.innerHTML='<h2>Green Shoe Garage &nbsp; / &nbsp; Frameform v2.2.0 &nbsp; / &nbsp; Fit sheet</h2><h1></h1>'+
  '<p><b>'+(p.trace?'Traced':p.shape)+' · '+sizeLabel()+'</b> &nbsp; / &nbsp; Overall width '+overall(m).toFixed(1)+' mm &nbsp; / &nbsp; Color '+p.color+'</p>'+
  outlineSVG(m)+'<p>Print at actual size (100%) on portrait Letter or A4. Measure between the ruler end ticks before using the drawing. Rescale if needed.</p>'+
  '<svg width="54mm" height="12mm" viewBox="0 0 54 12"><path d="M2 2v5M2 5h50M52 2v5" fill="none" stroke="black" stroke-width=".25"/><text x="27" y="11" font-size="3.8" text-anchor="middle">50 mm</text></svg>'+
@@ -127,7 +127,7 @@ function prepareSheet(){
  info.querySelector('h1').textContent=p.name;
 }
 function notes(output){
- return ['FRAMEFORM v2.1.0   /   GREEN SHOE GARAGE','',p.name+'   /   '+(p.trace?'Traced':p.shape)+'   /   '+p.color,p.credit,openingLabel(),
+ return ['FRAMEFORM v2.2.0   /   GREEN SHOE GARAGE','',p.name+'   /   '+(p.trace?'Traced':p.shape)+'   /   '+p.color,p.credit,openingLabel(),
  'Dimensions in mm',...Object.entries(fields).filter(([k])=>!(p.trace&&['width','height'].includes(k))&&(k!=='templeR'||p.asym)).map(([k,[label,,,,unit]])=>label+' = '+p[k]+' '+(unit||'mm')),
  'Overall width = '+overall(m).toFixed(2),'Mount center spacing = '+(m.cx+m.cxR).toFixed(2),
  'Straight temple reach is measured from the rear of the front piece.',

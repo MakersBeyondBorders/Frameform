@@ -113,7 +113,7 @@ function requestDraw(fast=false){
  drawing=requestAnimationFrame(()=>{
    if(!m)measuring=false;
    document.body.classList.toggle('fieldSingle',fieldSingle());
-   $('sizes').innerHTML=fieldSingle()?'<b>'+sideTitle(fieldSide)+' eye · Fit test</b><em></em>'+SnapRim.seat(p.field,fieldSide)+' mm pocket':m?'<b>'+sizeLabel()+'</b><em></em>'+overall(m).toFixed(1)+' mm wide':'New design';
+   $('sizes').innerHTML=fieldSingle()?'<b>'+sideTitle(fieldSide)+' eye · '+(fieldView==='apart'?'Exploded':'Fitted')+'</b><em></em>'+SnapRim.seat(p.field,fieldSide)+' mm pocket':m?'<b>'+sizeLabel()+'</b><em></em>'+overall(m).toFixed(1)+' mm wide':'New design';
    $('measure').setAttribute('aria-pressed',measuring);
    for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===cam.mode);
    $('hint').innerHTML='<i>'+icon(measuring?'ruler':'orbit')+'</i>'+(measuring?'Measurements in mm':'Drag to rotate');
@@ -174,7 +174,7 @@ function bindCamera(){
  cv.onkeydown=e=>{
   const k=e.key;
   if(k.startsWith('Arrow')){e.preventDefault();orbit(k==='ArrowLeft'?.15:k==='ArrowRight'?-.15:0,k==='ArrowUp'?-.15:k==='ArrowDown'?.15:0)}
-  if(k==='+'||k==='=')zoom(1.15);if(k==='-')zoom(1/1.15);if(k==='Home')setView('3D');
+  if(k==='+'||k==='=')zoom(1.15);if(k==='-')zoom(1/1.15);if(k==='Home')fieldSingle()?fieldCamera():setView('3D');
  };
  $('zoomIn').onclick=()=>zoom(1.16);$('zoomOut').onclick=()=>zoom(1/1.16);$('home').onclick=()=>fieldSingle()?fieldCamera():setView('3D');
  $('measure').onclick=()=>{measuring=!measuring;setView(measuring?'Front':'3D',true)};
@@ -187,3 +187,5 @@ function bindCamera(){
  new ResizeObserver(()=>requestDraw()).observe(cv);
 }
 controls();bindCamera();restore();bindFiles();bindTools();bindField();refresh();
+if(p.field||location.hash==='#field-mode')showField();
+window.addEventListener('hashchange',()=>{if(location.hash==='#field-mode')activatePanel('field')});

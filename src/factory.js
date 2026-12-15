@@ -2,7 +2,7 @@
 // files retain nominal dimensions. Only the nested 3MF plates use calibration.
 const fabrication = (() => {
  const id='green-shoe.frameform.factory.v2';
- const version='Frameform v2.1.0';
+ const version='Frameform v2.2.0';
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const numeric=(x,d=2)=>Number(x.toFixed(d));
  const xmlNum=x=>String(numeric(x,9));
@@ -33,7 +33,8 @@ const fabrication = (() => {
   return s;
  }
  function mark(s){
-  const raw=JSON.stringify([version,JSON.parse(projectJSON()).design,s,rate]);
+  // UI revisions preserve existing physical test records for unchanged geometry.
+  const raw=JSON.stringify(['Frameform v2.1.0',JSON.parse(projectJSON()).design,s,rate]);
   let r=2166136261,t=536870911;
   for(let i=0;i<raw.length;i++){r=Math.imul(r^raw.charCodeAt(i),16777619);t=Math.imul(t^raw.charCodeAt(i),65599)}
   return (r>>>0).toString(16).padStart(8,'0')+(t>>>0).toString(16).padStart(8,'0');
@@ -205,14 +206,28 @@ DATA;
   }
   return Math.sqrt(wall)-(p.groove||0);
  }
+ function partStock(key,s){
+  const flexible=/(nose-pad|tip-cushion|liner)$/.test(key)||(p.hinge==='flexure'&&['left','right'].includes(key))||(p.hinge==='snap'&&key.endsWith('-pin'));
+  return flexible?'Flexible stock':s.material;
+ }
+ // Fast dimensions for the preview. Print coordinates are based at zero.
+ // Run the full validator and packing pass again at download time.
+ function layout(solids,s=config()){
+   const factor=100/(100-s.shrink);
+   const parts=Object.entries(solids).map(([key,mesh])=>{
+     const size=[0,0,0];
+     for(const v of mesh.v)for(let i=0;i<3;i++)size[i]=Math.max(size[i],Math.fround(v[i]*factor));
+     return {key,size,stock:partStock(key,s)};
+   });
+   return {...nest(parts,s),s};
+ }
  function plan(solids,s=config()){
   const factor=100/(100-s.shrink),parts=[];
   for(const [key,raw] of Object.entries(solids)){
    const mesh=factor===1?raw:{v:raw.v.map(a=>a.map(x=>x*factor)),f:raw.f};
    const {size,volume}=validate(key,mesh);
    const overhang=hanging(mesh,s);
-   const flexible=/(nose-pad|tip-cushion|liner)$/.test(key)||(p.hinge==='flexure'&&['left','right'].includes(key))||(p.hinge==='snap'&&key.endsWith('-pin'));
-   const stock=flexible?'Flexible stock':s.material;
+   const stock=partStock(key,s);
    parts.push({key,mesh,color:factoryColor(key),stock,size,volume,...overhang});
   }
   const {plates,oversize}=nest(parts,s);
@@ -429,6 +444,7 @@ DATA;
    catch(e){rate=old;issue(e.message);return false}
    s=next;dirty=false;log=record(q.ref);updateStats();
    const saved=write(id,s)&&write(costKey,rate);
+   if(p.field)updateFieldDownloads();
    drawBuild();drawLog();
    if(!saved)notify('Printer settings are available for this session only.');
    return true;
@@ -499,7 +515,7 @@ DATA;
   }
   drawBuild();drawLog();
  }
- return {mf,step,dxf,plan,config,files,panel,report,csv};
+ return {mf,step,dxf,plan,config,files,panel,report,csv,layout,plateFiles};
 })();
 function factoryDialog(){fabrication.panel()}
 function factoryFiles(solids){return fabrication.files(solids)}

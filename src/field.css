@@ -1,37 +1,155 @@
 #tabs{gap:3px;padding-inline:12px}
 #tabs button{min-width:0;gap:5px;font-size:14px;padding:0 4px}
 #tabs button i svg{width:16px}
-#tabs #fieldTab.is-field i{color:#16705a}
-#field h2{font-size:18px;letter-spacing:-.55px}
+#tabs #fieldTab.is-field i{color:#11604e}
+#field,#fd-tray{--field:#11604e;--paper:#eff8f4;min-width:0;font-variant-numeric:tabular-nums}
+#field h2,#fd-tray h2{font-size:1.155rem;letter-spacing:-.5px}
 #field .group{padding-block:17px}
-#field p{font-size:15px;line-height:1.5;margin:13px 0}
-#field p.small{font-size:14px;line-height:1.45;margin:10px 0;color:#535451}
-#field .row{justify-content:space-between}
-.fd-tag{font-size:13px;line-height:1.5;background:#e5f4ec;color:#175644;padding:3px 8px;border-radius:7px;font-weight:700}
-.fd-art{margin:16px 0;background:#f1f6f4;border-radius:13px;padding:9px 7px}
+#field p{font-size:1rem;line-height:1.5;margin:13px 0}
+#field p.small,#fd-tray p.small{font-size:.875rem;line-height:1.45;margin:9px 0;color:#515351;overflow-wrap:anywhere}
+#field .fd-link,#fd-tray .fd-link{color:var(--field);font-size:.875rem}
+.fd-link i svg{width:17px;height:17px}
+#field .row .fd-link,#fd-tray .row .fd-link{min-height:36px;margin-block:-4px}
+.fd-tag{font-size:.8125rem;background:#e5f4ec;color:#175644;padding:5px 8px;border-radius:7px;font-weight:700}
+#field #fd-intro h2{font-size:1.32rem}
+.fd-art{margin:18px 0;background:radial-gradient(#cbdad54d .9px, transparent 1px) 0 0/12px 12px,#f1f6f4;border-radius:13px;padding:15px 8px}
 .fd-art svg{display:block;width:100%;height:auto}
+#field #fd-base{margin:16px 0}
+#fd-design,#fd-start,#fd-download,#fd-zip,#fd-modal-zip,#fd-modal-plate{width:100%;min-height:44px}
+#fd-start,#fd-download,#fd-modal-plate,.fieldMode #dialog #actions .action{background-color:#c63d0d;padding:10px 12px;font-size:.975rem}
+:is(#fd-start,#fd-download,#fd-modal-plate,.fieldMode #dialog #actions .action):hover:not(:disabled){background-color:#a83108}
+.fieldMode #export{background:#25332e}
+.fieldMode #export:hover:not(:disabled){background:#11604e}
+#field #fd-how{margin:4px 0 11px}
+.fd-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.fd-pair button{min-width:0;padding:6px 4px;gap:6px;font-size:.875rem;min-height:43px}
+.fd-pair button.bordered:hover{background:#f4f7f5;border-color:#a0b8af}
+#field .fd-eye{padding:11px 10px;display:grid;gap:1px;justify-content:stretch;text-align:left;letter-spacing:-.25px;background:white;border:1px solid #d8dcd9;border-radius:12px}
+#field .fd-eye:hover{border-color:#70a593}
+#field .fd-eye[aria-pressed=true]{background:var(--paper);color:var(--field);border-color:#13745c;box-shadow:inset 0 0 0 1px #13745c}
+.fd-eye-top{display:flex;gap:6px;align-items:center;font-size:.94rem;margin-bottom:3px}
+.fd-eye-top>span{display:flex}
+.fd-eye-top>span svg{height:26px;width:32px;stroke:currentColor;stroke-width:3.2;fill:#96aba632}
+.fd-eye[aria-pressed=true] .fd-eye-top>span svg{fill:#bce9dc}
+.fd-eye-top i{margin-left:auto;border:1px solid #bfc8c4;border-radius:50%;width:16px;height:16px;align-items:center;justify-content:center}
+.fd-eye-top i svg{width:12px;height:12px;stroke-width:3;visibility:hidden}
+.fd-eye[aria-pressed=true] i{background:var(--field);border-color:var(--field);color:white}
+.fd-eye[aria-pressed=true] i svg{visibility:visible}
+.fd-eye .fd-dims{font-size:.94rem;font-weight:700}
+.fd-eye small{font-size:.875rem;font-weight:400;color:#515856}
+.fd-edit{margin-top:10px}
+.fd-edit i svg{width:17px;height:17px}
+#field #fd-summary{margin-bottom:0}
+#field details{border-block:1px solid var(--line);padding:0 1px}
+#field summary,.fd-files summary{min-height:48px;justify-content:flex-start;font-size:.96rem;letter-spacing:-.2px;gap:8px}
+#field summary span{margin-left:auto;font-weight:400;font-size:.875rem;color:#565c58}
+#fd-adjust summary>i:first-child{color:var(--field)}
+#field summary>i:last-child,.fd-files summary i{margin-left:auto}
+#fd-adjust summary>i:last-child{margin-left:0}
+#field details[open] summary>i:last-child,.fd-files[open] summary i{transform:rotate(180deg)}
+#field .fd-fields label{display:flex;padding:8px 0;justify-content:space-between;gap:12px;font-weight:700;font-size:.9rem}
+#field .fd-fields small{display:block;font-weight:400;font-size:.875rem;color:#515652;line-height:1.4}
+#field .ffselect{width:116px;flex-shrink:0;font-size:.93rem;margin:0;padding:10px;background-position:calc(100% - 10px) center}
+#field .fd-fields input{width:21px;height:21px}
+#fd-reset{margin-bottom:10px;padding-inline:0}
 #field .choice{margin-top:11px}
-#field .choice button{padding-inline:4px}
-#field .fd-meta{margin:12px 0;display:grid;gap:5px;overflow-wrap:anywhere}
-#field .fd-meta strong{font-size:17px;letter-spacing:-.3px}
-#field .fd-meta span{font-size:14px;color:#4a5956}
-#fd-start,#fd-kit,#fd-off,#fd-ring{width:100%;padding:12px;font-size:15px}
-#fd-off,#fd-ring{margin-top:9px;font-size:14px}
-#fd-problem:empty{display:none}
-#fd-problem:not(:empty){padding:10px 12px;border-radius:8px;color:#763611;background:#fff0e6;font-size:14px}
-#field .fd-fields{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0}
-#field .fd-fields label{display:block;font-size:14px}
-#field .ffselect{margin-top:5px;font-size:14px;appearance:auto;background:none;padding:9px 3px}
-#field .fd-check{font-size:14px;min-height:34px}
-#field summary{min-height:40px;justify-content:flex-start;color:#14614e}
-#field summary:before{content:'+';font-size:20px}
-#field details[open] summary:before{content:'−'}
-#fd-caution,.fieldGuide{white-space:pre-line}
+#field .choice button{padding:5px 3px;min-height:36px;font-size:.875rem;gap:5px}
+#fd-full{flex:1.32}
+#field .choice button[aria-pressed=true]{color:#fff;background:#26302c;border-color:#26302c}
+#field #fd-note{margin:10px 0 12px}
+.fd-end{border-top:1px solid var(--line)}
+#field #fd-off{font-weight:400;color:#636561;padding:0}
+#field #fd-off:hover{color:#9a330c}
+#fd-tray{flex:none;border-top:1px solid #dfe4df;background:#f9fbfa;padding:16px var(--pad) 5px;box-shadow:0 -4px 14px #1e554307}
+#fd-tray #fd-parts{margin:4px 0 12px}
+#fd-download{min-height:46px}
+#fd-zip{min-height:40px}
+#field .fd-warn,#fd-tray .fd-warn,.fd-warn{background:#fff2e8;color:#773710;padding:10px 12px;line-height:1.45;margin:10px 0;font-size:.875rem;border-radius:9px;overflow-wrap:anywhere}
+.fd-warn:empty{display:none}
+#fd-export-issue{max-height:110px;overflow:auto}
+.fd-export{margin-bottom:14px}
+#fd-modal-zip{margin-top:8px}
+.fd-files{border-block:1px solid var(--line);margin:14px 0}
+.fd-files .exportList{padding-top:6px}
+#fd-guide{white-space:pre-line;font-size:1rem}
 dialog:has(#fd-guide){width:min(790px,93vw)}
-#fd-guide{font-size:15px}
+.fd-map{overflow-x:auto}.fd-map svg{width:100%;min-width:615px;height:auto}
 body.fieldSingle #stage #measure,body.fieldSingle #stage #explode{display:none}
 body.fieldSingle #identity{max-width:calc(100% - 95px)}
-@media(max-width:375px){#tabs button{padding:0 2px;gap:3px}#tabs{gap:1px;padding-inline:6px}#field .fd-fields{grid-template-columns:repeat(2,minmax(0,1fr))}#field .fd-tag{font-size:12px}#field .actions2 button{padding-inline:3px}}
-@media(max-width:340px){#tabs button i{display:none}}
-
-.fd-map{overflow-x:auto}.fd-map svg{width:100%;min-width:615px;height:auto}
+@media(min-width:801px) and (max-height:850px){
+ #field .group{padding-block:12px}
+ #field .fd-eye{padding-block:8px}
+ #fd-tray{padding-top:11px}
+ #fd-tray #fd-parts{margin-bottom:8px}
+ #field #fd-note{margin-block:8px}
+}
+@media(min-width:801px) and (max-height:650px){
+ #inspector:has(#fd-active:not([hidden])):has(#field:not([hidden])){overflow-y:auto}
+ #inspector:has(#fd-active:not([hidden])):has(#field:not([hidden])) #scroll{overflow-y:visible;flex:none}
+}
+@media(max-width:800px){
+ #fd-tray{box-shadow:none;padding-bottom:9px}
+ #fd-tray>*{max-width:calc(600px - 2 * var(--pad));margin-inline:auto}
+ #fd-tray #fd-parts{margin-inline:auto}
+ .fieldMode #stage{height:clamp(244px,35dvh,390px)}
+ .fieldMode.expanded #stage{height:calc(100dvh - 61px)}
+ #field button,#field summary,#fd-tray button{scroll-margin-top:calc(72px + clamp(244px,35dvh,390px))}
+ #field .row .fd-link,#fd-tray .row .fd-link{min-height:42px}
+ #field .fd-pair button:not(.fd-eye){min-height:44px}
+ #field .choice button{min-height:39px}
+ #field .ffselect{font-size:16px}
+ #field .group{padding-block:14px}
+ #fd-tray .row{margin-inline:auto}
+}
+@media(max-width:375px){
+ #tabs button{padding:0 2px;gap:3px}
+ #tabs{gap:1px;padding-inline:6px}
+ #field .fd-eye{padding:10px 7px}
+ .fd-eye-top{gap:4px}
+ .fd-eye-top>span svg{width:26px;height:22px}
+ .fd-eye-top i{width:14px;height:14px}
+ #field .fd-pair .bordered i,#fd-full i{display:none}
+}
+@media(max-width:340px){#tabs button i,.fd-eye-top i{display:none}#field #fd-intro h2{font-size:1.18rem}}
+@media(max-height:620px) and (max-width:800px){#field button,#field summary,#fd-tray button{scroll-margin-top:8px}}
+.fieldMode #views button,.fieldMode .stageTools button,#field .choice button{transition:none}
+.fd-files:not([open]) summary i:last-child{transform:none}
+#fd-actions .fd-mini{display:none}
+#fd-actions #fd-zip{width:100%}
+#fd-reset,#fd-off{justify-content:flex-start}
+#snapEntry{color:#11604e}
+.fieldMode #rlLab #rlImports{margin-top:0}
+.fieldMode #rlLab #rlImports p{width:100%;margin:0}
+.fieldMode #rlLab #rlPhoto{border-color:#11604e;color:#11604e;background:#eff8f4}
+@media(max-width:800px){
+ #fd-tray:not([hidden]){display:contents}
+ #fd-tray>.row{width:min(calc(100% - 2 * var(--pad)),calc(600px - 2 * var(--pad)));border-top:1px solid var(--line);padding-top:14px}
+ #fd-tray #fd-parts,#fd-tray #fd-export-issue{width:min(calc(100% - 2 * var(--pad)),calc(600px - 2 * var(--pad)));margin-inline:auto}
+ #fd-tray #fd-actions{display:flex;align-items:center;gap:6px;background:white;border-top:1px solid var(--line);position:sticky;bottom:0;z-index:1;padding:10px 14px max(10px,env(safe-area-inset-bottom));width:100%;max-width:600px;box-shadow:0 -4px 12px #152f2410}
+ #fd-actions #fd-zip{width:auto;white-space:nowrap;padding-inline:6px;min-height:44px}
+ #fd-tray #fd-download{flex:1;min-height:44px;font-size:15px;padding-inline:5px;gap:5px}
+ #fd-actions .fd-mini{display:inline}
+ #fd-actions .fd-wide{display:none}
+ #field :is(button,input,summary,select){scroll-margin-bottom:78px}
+ .fieldMode #toast{bottom:80px;pointer-events:none}
+}
+@media(max-width:380px){
+ .fieldMode #sizes{white-space:nowrap;flex-wrap:nowrap;overflow:hidden}
+ .fieldMode #sizes b,.fieldMode #sizes em{display:none}
+ .fieldMode.fieldSingle #sizes b{display:inline}
+ .fieldMode.fieldSingle #sizes{font-size:0}
+ .fieldMode.fieldSingle #sizes b{font-size:12px}
+ .fieldMode #camera{left:46%}
+ #fd-tray #fd-actions{padding-inline:8px}
+ #fd-tray #fd-download{font-size:14px}
+ #fd-tray #fd-download i svg{width:16px}
+ .fieldMode #rlLab #rlImports button{padding:0 6px}
+}
+@media(max-height:620px) and (max-width:800px){#fd-tray #fd-actions{position:static}}
+@media(max-width:800px){
+ .fieldMode dialog:has(#rlLab) #actions,#ffrecords .fr-primary{position:sticky;bottom:-19px;background:#fff;padding:10px 0 16px;box-shadow:0 -6px 8px #12282109;border-top:1px solid var(--line);z-index:1}
+ .fieldMode dialog:has(#rlLab) #actions button{flex:1;padding-inline:7px}
+ .fieldMode dialog:has(#rlLab) #actions button.action{flex-basis:100%}
+ .fieldMode #dialog :is(#rlLab,#ffrecords) input{scroll-margin-bottom:138px}
+ .fieldMode #dialog:has(#rlLab) #actions{bottom:-24px}
+}

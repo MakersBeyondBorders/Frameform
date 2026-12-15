@@ -11,7 +11,7 @@ const ffCollection=(()=>{
    if(typeof text!=='string'||text.length>max||/[\x00-\x1F\x7F]/.test(text)||(required&&!text.trim()))throw Error('Check names and credits. Use plain text within the displayed limits.');
    return text.trim();
  }
- const validate=d=>parseProject(JSON.stringify({app:'Frameform',version:'2.1.0',schema:d.field?3:2,units:'mm',design:d}));
+ const validate=d=>parseProject(JSON.stringify({app:'Frameform',version:'2.2.0',schema:d.field?3:2,units:'mm',design:d}));
  function measures(d){
    return Object.fromEntries(fitKeys.filter(k=>Object.hasOwn(d,k)).map(k=>[k,d[k]]));
  }
@@ -154,10 +154,11 @@ const ffCollection=(()=>{
    function write(fn){
      const next=copy(state.data);fn(next);commit(state,next);
    }
-   function use(d){
+   function use(d,fromGallery=false){
      const design=validate(d);
      if(design.shape)outline(design);
      if(change(design)===false)throw Error('The workspace could not apply this design. Check its settings.');
+     if(fromGallery){if(design.field)showField();else if(currentPanel==='field')activatePanel('design')}
      $('dialog').close();notify('Workspace updated. Use Undo to return to your previous design.');
    }
    function download(json,name='Frameform-Collection'){
@@ -200,7 +201,7 @@ const ffCollection=(()=>{
      act('favorites',()=>{liked=!liked;limit=6;gallery()});
      act('more',()=>{const y=$('dialog').scrollTop;limit+=6;gallery();$('dialog').scrollTop=y});
      for(const {i,f} of cards){
-       act('use'+i,()=>use(designOf(f)));
+       act('use'+i,()=>use(designOf(f),true));
        act('details'+i,()=>manage(i));act('info'+i,()=>manage(i));
        act('favorite'+i,()=>{const y=$('dialog').scrollTop;write(d=>d.frames[i].favorite=!f.favorite);gallery();$('dialog').scrollTop=y;get('favorite'+i)?.focus({preventScroll:true})});
      }
@@ -262,7 +263,7 @@ const ffCollection=(()=>{
      }
      review();act('rev',review,'change');act('back',()=>gallery());act('edit',()=>edit(i));act('delete',()=>remove('frames',i));
      act('append',()=>snapshot(i));
-     act('load',()=>use(designOf(frame,rev())));act('remix',()=>use(designOf(frame,rev(),true)));
+     act('load',()=>use(designOf(frame,rev()),true));act('remix',()=>use(designOf(frame,rev(),true),true));
      act('copy',()=>{
        let n=1,name;
        do{
@@ -274,7 +275,7 @@ const ffCollection=(()=>{
        write(db=>db.frames.push({...frame,name,favorite:false,revs:[{at:Date.now(),design}]}));
        filter=frame.group;liked=false;gallery('Saved '+name+' as a separate frame.');
      });
-     act('project',()=>download({app:'Frameform',version:'2.1.0',units:'mm',schema:designOf(frame,rev()).field?3:2,design:designOf(frame,rev())},'Frameform-v'+(rev()+1)+'.frameform'));
+     act('project',()=>download({app:'Frameform',version:'2.2.0',units:'mm',schema:designOf(frame,rev()).field?3:2,design:designOf(frame,rev())},'Frameform-v'+(rev()+1)+'.frameform'));
      act('share',()=>download({...empty(),frames:[frame]},'Frameform-History'));
    }
    function compare(){

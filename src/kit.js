@@ -72,12 +72,22 @@ function exportModal(){
  (clash.length?'Folded parts intersect. Try shorter temples or a wider front. ':'')+
  (p.split?'Separate rim halves need additional retention. ':'')+
  (p.wrap?'Check bowed surfaces for supports. ':'');
- dialog('Export frame','<p class="small">'+names.length+' closed solids · Estimated minimum opening wall '+minWall.toFixed(2)+' mm</p>'+
+ const q=p.field?fabrication.layout(solids):null;
+ const primary=q?'<div class="fd-export"><p><b>'+names.length+' parts</b> · both rings, front and arms</p>'+
+ '<button id="fd-modal-plate" class="action" '+(q.oversize.length?'disabled':'')+'><i>'+icon('download')+'</i>'+fieldDownloadLabel(q)+'</button>'+
+ '<button class="bordered" id="fd-modal-zip">'+(q.oversize.length?'STL files & guides · ZIP':'All files · ZIP')+'</button>'+
+ '<div id="fd-modal-issue" role="alert" class="fd-warn">'+(q.oversize.length?fieldBedError(q):'')+'</div></div>':'';
+ dialog(q?'Download full frame':'Export frame',primary+'<p class="small">'+names.length+' closed solids · Estimated minimum opening wall '+minWall.toFixed(2)+' mm</p>'+
  (warn?'<p class="notice">'+warn+'</p>':'')+
- '<div class="exportList">'+rows+'</div><p class="small" style="margin:14px 0">The full ZIP includes nominal STL files, printable tests, project JSON, drawings, a parts list and a build sheet. It also includes 3MF plates when the parts fit your printer.</p>'+
+ (q?'<details class="fd-files"><summary>Individual STL files <i>'+icon('down')+'</i></summary>':'')+
+ '<div class="exportList">'+rows+'</div>'+(q?'</details>':'')+'<p class="small" style="margin:14px 0">The full ZIP includes nominal STL files, printable tests, project JSON, drawings, a parts list and a build sheet. It also includes 3MF plates when the parts fit your printer.</p>'+
  '<button id="toFactory" class="bordered"><i>'+icon('printer')+'</i>Print setup · 3MF, STEP, DXF & PDF</button>'+
  '<p class="notice">'+warning+'</p>',
- [['Joint test',()=>runExport('test')],['Download ZIP',()=>runExport('all',solids),'action']]);
+ q?[['Joint test',()=>runExport('test')],['Close']]:[['Joint test',()=>runExport('test')],['Download ZIP',()=>runExport('all',solids),'action']]);
+ if(q){
+   $('fd-modal-plate').onclick=()=>fieldDownload('plate',$('fd-modal-issue'));
+   $('fd-modal-zip').onclick=()=>fieldDownload('all',$('fd-modal-issue'));
+ }
  names.forEach((key,i)=>$('part-'+i).onclick=()=>runExport(key,solids));
  $('toFactory').onclick=factoryDialog;
  }catch(e){problem('Check design',e.message)}

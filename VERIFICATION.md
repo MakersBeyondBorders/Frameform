@@ -1,6 +1,22 @@
-# Frameform v2.1.0 verification
+# Frameform v2.2.0 verification
 
 December 15, 2026 • Green Shoe Garage
+
+## Field editor checks in 2.2.0
+
+| Check | Result and scope |
+| --- | --- |
+| Editing | The bundled editor passed workflow tests for field conversion, starting from an empty project, switching eyes, four preview poses, tracing, measurements, stock, liners, removal, undo and restore. The original 2.1 field example reopened with its design and print log intact. |
+| Browser | The desktop Chromium preview triggered a download event for the complete frame. Narrow previews at 320 and 390 CSS pixels were used to check the layout. The embedded phone view reported that the download started, but the outer browser did not confirm file completion. No physical phone was tested. |
+| Files | Tests intercepted the final save to check the complete plate, matching header export, project package, both individual test kits and replacement rings, separate flexible plates and recovery from an undersized bed. Eight exported 3MF plates loaded in lib3mf without warnings. |
+| Regression | Regenerated geometry for 72 frame configurations and six single-eye fixtures matched the 2.1 data byte for byte. The sample manufacturing reference was preserved. No physical print or lens fit was evaluated. |
+
+Run the following after building with the workflow dependencies listed under **Reproduce**. The download test accepts an optional output folder for inspecting the generated files. The 2.1 example remains in the archive as a compatibility fixture.
+
+```sh
+node tests/field-downloads.cjs download-checks
+node tests/field-restore.cjs
+```
 
 ## Field Mode checks in 2.1.0
 

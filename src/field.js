@@ -1,5 +1,5 @@
 // Field mode reuses the main workspace, history and export paths.
-let fieldSide='left',fieldView='apart';
+let fieldSide='left',fieldView='full';
 const sideTitle=side=>side==='left'?'Left':'Right';
 const fieldSingle=()=>!!(m&&p.field&&currentPanel==='field'&&fieldView!=='full'&&!measuring);
 function fieldCamera(){
@@ -24,7 +24,7 @@ function fieldPose(){
 function fieldDialog(side=fieldSide){
  fieldSide=side;
  if($('dialog').open)$('dialog').close();
- activatePanel('field');
+ activatePanel('field');fieldFocus();
 }
 function fieldInput(d,f){
  const n={...d,field:SnapRim.validate(f),rim:6,depth:Math.max(d.depth,SnapRim.minDepth(f)),wrap:0,pad:0,split:false,groove:0,bevel:0,mods:null};
@@ -44,7 +44,7 @@ function applyFieldRecord(side,raw,contour){
  const n=fieldInput({...p,trace},{...(p.field||SnapRim.fresh()),[side]:record});
  const q=outline(n);FieldRecords.checkMark(record,LensLab.normalize(side==='left'?q.lens:flip(q.lensR)));
  if(change(n)===false)throw Error('The new shape cannot be used. Check the other eye and try again.');
- fieldView='apart';
+ notify(sideTitle(side)+' lens measurements applied.');
 }
 function fieldWarnings(d){
  if(!d.field)return [];
@@ -61,100 +61,231 @@ function fieldWarnings(d){
  return a;
 }
 function fieldDiagram(){
- return '<svg viewBox="0 0 304 109" role="img" aria-label="Green front pocket, blue test blank and orange retaining ring with two hooks and a latch">'+
- '<g transform="translate(1 12)"><path d="M9 11Q13 3 48 3T91 11Q98 26 86 54Q80 66 50 66T14 54Q3 26 9 11Z" fill="#0d493e"/>'+
- '<path d="M9 7Q13 0 48 0T91 7Q98 22 86 50Q80 62 50 62T14 50Q3 22 9 7Z" fill="#35836d"/>'+
- '<path d="M20 13Q27 8 49 8T80 13Q86 18 77 44Q73 54 50 54T23 44Q15 18 20 13Z" fill="white" stroke="#8dc1b5" stroke-width="4"/>'+
- '<path d="M14 17v9m2 7v9m70-18v12" stroke="#164639" stroke-width="4"/></g>'+
+ return '<svg viewBox="0 0 304 109" role="img" aria-label="Orange frame pocket, blue test blank and green retaining ring with two hooks and a latch">'+
+ '<g transform="translate(1 12)"><path d="M9 11Q13 3 48 3T91 11Q98 26 86 54Q80 66 50 66T14 54Q3 26 9 11Z" fill="#9e330d"/>'+
+ '<path d="M9 7Q13 0 48 0T91 7Q98 22 86 50Q80 62 50 62T14 50Q3 22 9 7Z" fill="#ed5b25"/>'+
+ '<path d="M20 13Q27 8 49 8T80 13Q86 18 77 44Q73 54 50 54T23 44Q15 18 20 13Z" fill="white" stroke="#f8af89" stroke-width="4"/>'+
+ '<path d="M14 17v9m2 7v9m70-18v12" stroke="#873011" stroke-width="4"/></g>'+
  '<path d="M117 23Q120 17 153 17T190 23Q196 29 187 54Q181 67 153 67T121 54Q111 29 117 23Z" fill="#ade0e8" stroke="#33808c" stroke-width="1.6"/>'+
  '<path d="M129 22l26 41m-11-41 25 39" stroke="#d5f3f7" stroke-width="5"/>'+
- '<g transform="translate(209 13)" fill="none" stroke="#ed622c" stroke-width="7"><path d="M10 10Q16 3 47 3T84 10Q90 19 80 47Q76 57 47 57T16 47Q4 17 10 10Z"/><path d="M3 17h9M5 38h9m67 2 9 1 1-22" stroke-width="5"/></g>'+
- '<g fill="#2e4541" font-size="13.5" font-weight="700" text-anchor="middle"><text x="49" y="96">Pocket</text><text x="153" y="96">Blank</text><text x="258" y="96">Retainer</text></g></svg>';
-}
-function fieldPanel(){
- const btn=(id,title,cls='bordered')=>'<button id="fd-'+id+'" class="'+cls+'">'+title+'</button>';
- const select=(id,title,values)=>'<label>'+title+'<select class="ffselect" id="fd-'+id+'">'+values.map(v=>'<option value="'+v+'">'+v.toFixed(2)+' mm</option>').join('')+'</select></label>';
- return '<section class="group"><div class="row"><h2>Snap-in lenses</h2><span class="fd-tag">Bench prototype</span></div>'+
- '<div id="fd-intro"><div class="fd-art">'+fieldDiagram()+'</div><p>Start with one pocket, a dummy lens and three replaceable rings. The spring latch sits on the ring.</p>'+
- '<p class="small">Uses your current outline. Switching sets a flat 6 mm rim, at least 5.5 mm depth, and removes grooves, split fronts, integral pads and accessories. Undo restores your previous design.</p>'+
- btn('start','Enable Field Mode','action')+'<p id="fd-first" class="small"></p></div>'+
- '<div id="fd-active"><div class="choice" aria-label="Select wearer’s eye">'+btn('left','Left eye','')+btn('right','Right eye','')+'</div>'+
- '<div class="fd-meta"><strong id="fd-title"></strong><span id="fd-spec"></span></div>'+
- '<div class="actions2">'+btn('record','Lens & stock')+btn('trace','Trace lens')+'</div>'+
- '<p class="small" id="fd-lens"></p><div class="choice" aria-label="Field preview">'+btn('apart','Exploded','')+btn('closed','Fitted','')+btn('full','Frame','')+'</div>'+
- '<p id="fd-note" class="small"></p></div></section>'+
- '<div id="fd-config"><section class="group"><div class="row"><h2>Test one eye</h2>'+btn('help','Assembly','muted')+'</div>'+
- '<p class="small">Print the pocket, blank and two-hole ring first. Compare the other rings if needed. No optical lens is printed.</p>'+
- btn('kit','Download test kit','action')+btn('ring','Replacement ring · STL')+
- '<p id="fd-problem" role="status"></p></section>'+
- '<section class="group"><div class="row"><h2>Fit settings</h2><span class="small">Both eyes</span></div><div class="fd-fields">'+
- select('radial','Side gap',[.1,.15,.2,.25,.3,.35,.4,.45,.5])+select('axial','Face gap',[0,.05,.1,.15,.2,.25,.3,.35,.4])+select('play','Catch gap',[.15,.25,.35])+'</div>'+
- '<label class="fd-check"><input type="checkbox" id="fd-liners">Flexible liners · 0.6 mm per face</label>'+
- '<p class="small">Side gap expands the pocket. Face gap sets the space above the edge. Catch gap sets latch travel after engagement.</p>'+
- '<details><summary>Limits and test procedure</summary><p class="small" id="fd-caution"></p></details>'+
- btn('off','Remove snap retainers','bordered')+'<p class="small">Keeps the current frame dimensions. Save your project first to keep its lens records.</p></section></div>';
+ '<g transform="translate(209 13)" fill="none" stroke="#19715c" stroke-width="7"><path d="M10 10Q16 3 47 3T84 10Q90 19 80 47Q76 57 47 57T16 47Q4 17 10 10Z"/><path d="M3 17h9M5 38h9m67 2 9 1 1-22" stroke-width="5"/></g>'+
+ '<g fill="#2e4541" font-size="13.5" font-weight="700" text-anchor="middle"><text x="49" y="96">Pocket</text><text x="153" y="96">Test blank</text><text x="258" y="96">Snap ring</text></g></svg>';
 }
 const fd=id=>$('fd-'+id);
+function fieldPanel(){
+ const btn=(id,title,cls='bordered',symbol='')=>'<button type="button" id="fd-'+id+'" class="'+cls+'">'+(symbol?'<i>'+icon(symbol)+'</i>':'')+'<span>'+title+'</span></button>';
+ const gaps=(id,title,values,detail)=>'<label><span>'+title+'<small>'+detail+'</small></span><select class="ffselect" id="fd-'+id+'">'+values.map(v=>'<option value="'+v+'">'+v.toFixed(2)+' mm</option>').join('')+'</select></label>';
+ const eyes=['left','right'].map(s=>'<button id="fd-'+s+'" class="fd-eye" type="button">'+
+  '<span class="fd-eye-top"><span id="fd-art-'+s+'"></span>'+sideTitle(s)+' eye<i>'+icon('check')+'</i></span>'+
+  '<span class="fd-dims" id="fd-size-'+s+'"></span><small id="fd-edge-'+s+'"></small></button>').join('');
+ return '<section id="fd-intro" class="group"><div class="row"><h2>Build a field frame</h2><span class="fd-tag">Prototype</span></div>'+
+ '<p>Fit loose lenses with a removable ring on each side. Start with the current shape or trace each lens next.</p>'+
+ '<div class="fd-art">'+fieldDiagram()+'</div>'+
+ '<p class="small" id="fd-base"></p>'+btn('start','Enable Field Mode','action','snap')+
+ btn('design','Choose a different shape','fd-link')+
+ '<details id="fd-changes"><summary>What changes? <i>'+icon('down')+'</i></summary><p class="small">Field Mode uses a flat 6 mm rim at least 5.5 mm deep. It removes grooves, split fronts, wrap, pads and accessories. Undo restores the original design.</p></details>'+
+ '<p class="small" id="fd-first" role="status"></p></section>'+
+ '<div id="fd-active" hidden>'+
+ '<section class="group" id="fd-lenses"><div class="row"><h2>Lenses</h2>'+btn('stock','Saved lenses','fd-link','library')+'</div>'+
+ '<p class="small" id="fd-how">Select the wearer’s left or right eye.</p>'+
+ '<div class="fd-pair" role="group" aria-labelledby="fd-how">'+eyes+'</div>'+
+ '<div class="fd-pair fd-edit">'+btn('trace','Trace outline','bordered','trace')+btn('record','Set thickness','bordered','ruler')+'</div>'+
+ '<p class="small" id="fd-summary" role="status"></p><p id="fd-problem" class="fd-warn" role="status"></p></section>'+
+ '<details id="fd-adjust"><summary><i>'+icon('tune')+'</i>Ring fit<span>Both eyes</span><i>'+icon('down')+'</i></summary>'+
+ '<div class="fd-fields">'+gaps('radial','Side gap',[.1,.15,.2,.25,.3,.35,.4,.45,.5],'Around the lens')+gaps('axial','Face gap',[0,.05,.1,.15,.2,.25,.3,.35,.4],'Above the edge')+gaps('play','Catch gap',[.15,.25,.35],'Play under the latch')+
+ '<label><span>Flexible liners<small>0.6 mm on each face</small></span><input type="checkbox" id="fd-liners"></label></div>'+
+ '<p class="fd-warn" id="fd-adjust-issue" role="alert"></p>'+btn('reset','Restore default gaps','fd-link')+
+ '<div class="fd-end">'+btn('off','Remove snap rings','fd-link')+'</div></details>'+
+ '<section class="group" id="fd-test"><div class="row"><h2 id="fd-side">Test one eye</h2>'+btn('help','Assembly','fd-link','help')+'</div>'+
+ '<div class="choice" role="group" aria-label="Preview only">'+btn('full','Full frame','','glasses')+btn('apart','Exploded','')+btn('closed','Fitted','')+'</div>'+
+ '<p class="small" id="fd-note"></p>'+
+ '<div class="fd-pair fd-samples">'+btn('kit','Left test kit · ZIP','bordered')+btn('ring','Left ring · STL','bordered')+'</div>'+
+ '<p class="fd-warn" id="fd-test-issue" role="alert"></p></section>'+
+ '</div>';
+}
+function fieldTray(){
+ return '<section id="fd-tray" hidden aria-label="Full frame export">'+
+ '<div class="row"><h2>Full frame</h2><button class="fd-link" id="fd-setup"><i>'+icon('printer')+'</i>Print setup</button></div>'+
+ '<p class="small" id="fd-parts"></p><p class="fd-warn" role="alert" id="fd-export-issue"></p>'+
+ '<div id="fd-actions"><button id="fd-download" class="action"><i>'+icon('download')+'</i><span class="fd-wide">Download full frame · 3MF</span><span aria-hidden="true" class="fd-mini"></span></button>'+
+ '<button id="fd-zip" class="fd-link" title="Includes individual STL files, assembly guides, project and 3MF plates when they fit">All frame files · ZIP</button></div></section>';
+}
+function showField(){
+ fieldSide='left';fieldView='full';
+ fd('adjust').open=false;activatePanel('field');
+}
+function fieldFocus(){
+ const target=fd(p.field?fieldSide:'start');
+ if(currentPanel==='field')target.focus({preventScroll:true});
+}
+function fieldModeOn(){
+ const f=SnapRim.fresh();
+ for(const side of ['left','right']){
+   const t=p.trace?.meta?.[side]?.thickness;
+   if(t>=.8&&t<=5.6&&Math.abs(Math.round(t*20)-t*20)<1e-6)f[side].edges.fill(t);
+ }
+ try{
+   const n=fieldInput(p.shape?p:{...p,shape:defaults.shape},f);
+   if(change(n)===false)return;
+   showField();fieldFocus();
+ }catch(e){fd('first').textContent=e.message}
+}
+function fieldDownloadLabel(q){
+ return q.plates.length>1?'Download full frame · ZIP':'Download full frame · 3MF';
+}
+function fieldBedError(q){
+ return 'Parts outside the bed include '+q.oversize.join(', ')+'. Choose a larger bed in Print setup or download the STL files.';
+}
+function updateFieldDownloads(){
+ const tray=fd('tray');
+ tray.hidden=!p.field||currentPanel!=='field';
+ if(tray.hidden)return;
+ const download=fd('download');
+ const issue=fd('export-issue');
+ issue.textContent='';
+ download.disabled=true;
+ fd('setup').disabled=fd('zip').disabled=!m;
+ fd('parts').textContent='';
+ if(!m){issue.textContent='No printable model. Undo your last change to try again.';return}
+ try{
+   const q=fabrication.layout(getSolids()),n=q.plates.length;
+   fd('parts').textContent=Object.keys(m.parts).length+' parts · '+(q.oversize.length?'STL files only':n+(n===1?' plate':' 3MF plates')+' · '+q.s.x+' × '+q.s.y+' mm bed')+
+     (q.s.shrink?' · '+q.s.shrink+'% compensation':'');
+   download.querySelector('.fd-wide').textContent=fieldDownloadLabel(q);
+   download.setAttribute('aria-label',fieldDownloadLabel(q));
+   download.querySelector('.fd-mini').textContent=n>1?'Full frame · ZIP':'Full frame · 3MF';
+   download.title=n>1?'ZIP with all '+n+' build plates in 3MF format':'Front, both arms, both rings and all selected hardware';
+   if(q.oversize.length)issue.textContent=fieldBedError(q);
+   else download.disabled=false;
+   fd('zip').textContent=q.oversize.length?'STL files · ZIP':'All files · ZIP';
+   if(q.oversize.length){
+     download.setAttribute('aria-label','3MF unavailable');
+     download.querySelector('.fd-wide').textContent=download.querySelector('.fd-mini').textContent='3MF unavailable';
+     download.title='Select a larger bed in Print setup.';
+   }
+ }catch(e){issue.textContent=e.message}
+}
+function fieldDownload(format,issue=fd('export-issue')){
+ issue.textContent='';
+ try{
+   if(!p.field||!m)throw Error('Select a field frame first.');
+   const solids=getSolids();
+   let data,ext,type;
+   if(format==='all'){
+     data=pack(true,solids);ext='-print-kit.zip';type='application/zip';
+   }else{
+     const q=fabrication.plan(solids);
+     if(q.oversize.length)throw Error(fieldBedError(q));
+     if(!q.plates.length)throw Error('No printable parts. Review Print setup.');
+     const plates=fabrication.plateFiles(q);
+     if(q.plates.length===1){data=Object.values(plates)[0];ext='-full-frame.3mf';type='model/3mf'}
+     else{data=storeZip(plates);ext='-full-frame-plates.zip';type='application/zip'}
+   }
+   const file=baseName()+ext;
+   saveFile(file,data,type);
+   if($('dialog').open)$('dialog').close();
+   notify('Download started · '+file);
+ }catch(e){issue.textContent=e.message;return false}
+}
+function fieldLens(side){
+ const left=side==='left',loop=left?m.lens:m.lensR,a=frameBounds(loop),r=p.field[side];
+ const size=+a.w.toFixed(2)+' × '+(+a.h.toFixed(2))+' mm';
+ const hi=SnapRim.thick(r),lo=Math.min(...r.edges);
+ const thickness=(lo===hi?hi:lo+'–'+hi)+' mm edge';
+ const cx=(a.x0+a.x1)/2,cy=(a.y0+a.y1)/2;
+ // Align the pair as seen from the wearer's side.
+ fd('art-'+side).innerHTML='<svg viewBox="-34 -28 68 56" aria-hidden="true"><path d="'+pathSVG(loop)+'" transform="scale(-1 -1) translate('+(-cx)+' '+(-cy)+')"/></svg>';
+ fd('size-'+side).textContent=size;
+ fd('edge-'+side).textContent=thickness;
+ fd(side).setAttribute('aria-pressed',fieldSide===side);
+}
 function updateField(){
  const active=!!p.field;
- fd('active').hidden=fd('config').hidden=!active;fd('intro').hidden=active;
- fd('start').disabled=!p.shape;fd('first').textContent=p.shape?'Use a non-optical test blank. No physical tests have been completed.':'Choose a shape in Design to start.';
+ fd('active').hidden=!active;fd('intro').hidden=active;
+ document.body.classList.toggle('fieldMode',active);
  $('fieldTab').classList.toggle('is-field',active);
+ $('export').title=active?'Download the full frame or individual parts':'Export frame';
  for(const k of ['groove','wrap','rim','bevel','pad']){
    $(k).disabled=$('n-'+k).disabled=active;
    if(active)$('c-'+k).hidden=true;
    else if(k!=='bevel')$('c-'+k).hidden=false;
  }
  $('split').disabled=active;$('decorate').disabled=active||!m;
+ $('snapEntry').hidden=active;
  $('rings').textContent=active?'Field Mode':'Test rims';
  $('depth').min=$('n-depth').min=active?Math.min(7,SnapRim.minDepth(p.field)):4;
- if(!active)return;
- $('rimHint').textContent='Field Mode uses a flat pocket and separate retaining rings. Set lens clearances under Field.';
- const f=p.field,side=fieldSide;
- for(const id of ['left','right'])fd(id).setAttribute('aria-pressed',id===side);
- for(const id of ['apart','closed','full'])fd(id).setAttribute('aria-pressed',id===fieldView);
+ updateFieldDownloads();
+ if(!active){
+   fieldView='full';
+   const changes=[p.wrap?'wrap':'',p.pad?'pads':'',p.groove?'the groove':'',p.split?'split rims':'',p.mods?'accessories':''].filter(Boolean);
+   fd('base').textContent=p.shape?'Uses '+(p.trace?'your traced outlines':p.shape)+' with a flat 6 mm rim.'+(changes.length?' Removes '+changes.join(', ')+'.':'')+' You can undo this.':'Start with a Wayfarer or choose a shape in Design.';
+   fd('start').querySelector('span').textContent=p.shape?'Enable Field Mode':'Start with Wayfarer';
+   fd('design').querySelector('span').textContent=p.trace?'Edit lens outlines':'Choose a different shape';
+   fd('first').textContent='Bench prototype. Test with a dummy blank before fitting a real lens.';
+   return;
+ }
+ $('rimHint').textContent='Field Mode uses a flat pocket and removable rings. Adjust both in Field.';
+ const f=p.field,side=fieldSide,title=sideTitle(side);
+ for(const v of ['apart','closed','full'])fd(v).setAttribute('aria-pressed',v===fieldView);
  for(const key of ['radial','axial','play'])fd(key).value=f[key];
  fd('liners').checked=f.liners;
- for(const key of ['kit','ring','trace','record','closed','full','apart'])fd(key).disabled=!m;
- if(!m){fd('title').textContent='Review geometry';fd('spec').textContent='Undo or remove snap retainers.';return}
- const e=SnapRim.eye(p,m,side),a=frameBounds(e.q),r=f[side];
- fd('title').textContent=(r.id||sideTitle(side)+' lens')+' · '+(+a.w.toFixed(2))+' × '+(+a.h.toFixed(2))+' mm';
- fd('spec').textContent='Max edge '+SnapRim.thick(r)+' mm · Pocket '+e.s+' mm deep';
- fd('lens').textContent=r.cx===null?'Center unmarked. Enter measured references in Lens & stock.':'Reference '+r.cx+' mm from nose, '+r.cy+' mm up from base.'+(r.axis===null?'':' Mark '+r.axis+'°.');
- fd('note').textContent=fieldView==='full'?'Full frame with both rings. The blue test blanks are excluded.':'Blue is the dummy blank. The header export and footer totals cover the full frame.';
- fd('caution').textContent=fieldInstructions(p);
+ for(const key of ['kit','ring','trace','record','stock','help','closed','full','apart','left','right'])fd(key).disabled=!m;
+ for(const key of ['problem','test-issue','adjust-issue'])fd(key).textContent='';
+ fd('lenses').hidden=fd('test').hidden=!m;
+ if(!m){fd('adjust').open=true;return}
+ for(const k of ['left','right'])fieldLens(k);
+ const r=f[side],e=SnapRim.eye(p,m,side),notes=[];
+ if(r.id)notes.push(r.id);
+ notes.push((p.trace?'Custom outline':p.shape)+' · '+e.s+' mm pocket');
+ if(r.cx!==null)notes.push('Center '+r.cx+', '+r.cy+' mm');
+ if(r.axis!==null)notes.push('Mark '+r.axis+'°');
+ fd('summary').textContent=title+' · '+notes.join(' · ');
+ fd('trace').setAttribute('aria-label','Trace outline for '+side+' eye');
+ fd('record').setAttribute('aria-label','Set thickness for '+side+' eye');
+ fd('record').title='Enter the '+side+' lens edge thickness at four locations';
+ fd('trace').title='Trace a photo, import a vector or edit the '+side+' outline';
+ fd('stock').title='Choose a saved lens for the '+side+' eye';
+ fd('side').textContent=title+' eye fit test';
+ fd('kit').querySelector('span').textContent=title+' test kit · ZIP';
+ fd('ring').querySelector('span').textContent=title+' ring · STL';
+ fd('note').textContent=fieldView==='full'?'Use the test kit to try three rings with a dummy blank before printing the frame.':'Blue shows the dummy blank. '+(fieldView==='apart'?'The ring clips in behind it.':'Check both hooks and the spring latch.');
  fd('problem').textContent=fieldWarnings(p).join(' ');
 }
 function bindField(){
  $('field').innerHTML=fieldPanel();
- fd('start').onclick=()=>{
-   if(!p.shape)return;
-   const f=SnapRim.fresh();
-   for(const side of ['left','right']){
-     const t=p.trace?.meta?.[side]?.thickness;
-     if(t>=.8&&t<=5.6&&Math.abs(Math.round(t*20)-t*20)<1e-6)f[side].edges.fill(t);
-   }
-   fieldView='apart';
-   change(fieldInput(p,f));fieldCamera();
+ $('inspector').insertAdjacentHTML('beforeend',fieldTray());
+ $('snapEntry').onclick=()=>{activatePanel('field');fieldFocus()};
+ fd('start').onclick=fieldModeOn;
+ fd('design').onclick=()=>p.trace?reclaimDialog():activatePanel('design');
+ fd('off').onclick=()=>dialog('Remove snap rings?','<p>This removes both rings and the two lens records from this design. The rim dimensions and outlines stay in place. Your saved lens stock stays available.</p>',[
+   ['Cancel'],['Remove rings',()=>{change({...p,field:null});setView('3D');$('scroll').scrollTop=0;notify('Snap rings removed. Undo restores the lens records.');$('dialog').close();fieldFocus()},'action']]);
+ for(const s of ['left','right'])fd(s).onclick=()=>{
+   fieldSide=s;updateField();
+   if(fieldView!=='full')fieldCamera();
  };
- fd('off').onclick=()=>{change({...p,field:null});setView('3D');notify('Snap retainers removed. Undo restores the lens records.')};
- for(const s of ['left','right'])fd(s).onclick=()=>{fieldSide=s;updateField();fieldCamera()};
  for(const v of ['apart','closed','full'])fd(v).onclick=()=>{fieldView=v;updateField();fieldCamera()};
  fd('record').onclick=()=>FieldRecords.open(fieldSide);
+ fd('stock').onclick=()=>FieldRecords.open(fieldSide,true);
  fd('trace').onclick=()=>reclaimDialog(fieldSide);
- fd('help').onclick=()=>dialog('Test the snap fit','<div class="fd-map">'+fieldMap(fieldSide)+'</div><p class="fieldGuide" id="fd-guide"></p>')||($('fd-guide').textContent=fieldInstructions(p));
+ fd('help').onclick=()=>dialog('Test the '+fieldSide+' eye','<div class="fd-map">'+fieldMap(fieldSide)+'</div><p class="fieldGuide" id="fd-guide"></p>')||($('fd-guide').textContent=fieldInstructions(p));
+ fd('setup').onclick=factoryDialog;
+ fd('download').onclick=()=>fieldDownload('plate');
+ fd('zip').onclick=()=>fieldDownload('all');
  fd('kit').onclick=()=>{
-   try{saveFile(baseName()+'-'+fieldSide+'-snap-test.zip',fieldKit(fieldSide),'application/zip');notify('One-eye test kit downloaded. Read START-HERE.txt first.')}
-   catch(err){fd('problem').textContent='Export stopped. '+err.message}
+   try{saveFile(baseName()+'-'+fieldSide+'-snap-test.zip',fieldKit(fieldSide),'application/zip');notify(sideTitle(fieldSide)+' eye test kit · Read START-HERE.txt first.')}
+   catch(err){fd('test-issue').textContent='Export stopped. '+err.message}
  };
  fd('ring').onclick=()=>{
-   try{runExport(fieldSide+'-retainer',getSolids())}catch(e){fd('problem').textContent=e.message}
+   try{runExport(fieldSide+'-retainer',getSolids())}catch(e){fd('test-issue').textContent=e.message}
  };
- for(const id of ['radial','axial','play','liners'])fd(id).onchange=()=>{
-   try{change(fieldInput(p,{...p.field,[id]:id==='liners'?fd(id).checked:+fd(id).value}))}
-   catch(err){updateField();fd('problem').textContent=err.message;notify(err.message)}
- };
+ function adjust(values){
+   try{change(fieldInput(p,{...p.field,...values}))}
+   catch(err){updateField();fd('adjust-issue').textContent=err.message}
+ }
+ fd('reset').onclick=()=>{const {radial,axial,play}=SnapRim.fresh();adjust({radial,axial,play})};
+ for(const id of ['radial','axial','play','liners'])fd(id).onchange=()=>adjust({[id]:id==='liners'?fd(id).checked:+fd(id).value});
 }
+
 
 function fieldInstructions(d){
  const f=d.field;
@@ -199,7 +330,7 @@ function fieldKit(side){
  files['assembly-map.svg']=fieldMap(side);
  files['nominal-blank.svg']=LensLab.exportVector(LensLab.normalize(q.q),'svg');
  files['frame.frameform.json']=projectJSON();
- files['START-HERE.txt']=['Frameform v2.1.0  /  Green Shoe Garage','One-eye snap test  /  '+p.name,fieldSummary(p,side),
+ files['START-HERE.txt']=['Frameform v2.2.0  /  Green Shoe Garage','One-eye snap test  /  '+p.name,fieldSummary(p,side),
  'Use mm at 100%. All test files are nominal, including 3MF. Apply equivalent compensation in your slicer if the full frame uses shrinkage correction. Keep your printer, material and settings consistent.',
  'First print pocket.stl, '+side+'-blank.stl and ring-2-250um.stl.'+(p.field.liners?' Print both liners in flexible stock.':'')+' The two other rings let you compare latch gaps on the same pocket. The dummy blank is for mechanical tests only.',
  plan.oversize.length?'Some parts exceed your selected printer volume. Use a larger bed. No automatic 3MF provided.':'The 3MF set includes all three ring variants. Choose either 3MF or individual STLs.',
