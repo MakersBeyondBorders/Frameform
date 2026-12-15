@@ -53,7 +53,7 @@ function styleDialog(){
 function activatePanel(name){
  const prev=currentPanel;currentPanel=name;
  for(const b of document.querySelectorAll('[data-panel]'))b.setAttribute('aria-pressed',b.dataset.panel===name);
- document.querySelectorAll('.toolPage').forEach(el=>el.hidden=el.id!==name);
+ document.querySelectorAll('.toolPage').forEach(el=>el.hidden=el.id!==(name==='easy'?'ez-panel':name));
  if(name==='fit')$('templeFit').prepend($('c-temple'));else $('basic').append($('c-temple'));
  if(name!=='build'&&foldAngle){stopPose();requestDraw()}
  fd('tray').hidden=name!=='field'||!p.field;

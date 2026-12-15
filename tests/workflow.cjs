@@ -32,7 +32,7 @@ proto.getContext=function(){
 w.eval(doc.querySelector('script').textContent);
 const find=s=>doc.querySelector(s);
 const click=s=>{assert(find(s),s);find(s).click();assert.deepEqual(errors,[])};
-assert(find('footer').textContent.includes('Frameform v2.2.0'));
+assert(find('footer').textContent.includes('Frameform v2.3.0'));
 click('#collection');
 const designs=['Workbench','Copper traces','Chip','Gear train'];
 for(const [i,title] of designs.entries()){

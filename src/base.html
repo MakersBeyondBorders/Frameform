@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>Frameform v2.2.0 · 3D Eyeglass Frame Designer</title>
+<title>Frameform v2.3.0 · 3D Eyeglass Frame Designer</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cpath fill='none' stroke='%23ff5721' stroke-width='6' d='M4 16H19V26Q19 34 11 34T4 26ZM30 16H46V26Q46 34 38 34T30 26ZM19 20H30'/%3E%3C/svg%3E">
 <style>
 /*STYLES*/
@@ -14,6 +14,8 @@
 <header>
   <div class="brand"><svg viewBox="0 0 56 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 4Q0 1 3 1H21Q25 1 26 5H30Q31 1 35 1H53Q56 1 56 4L54 18Q53 30 41 30Q29 30 29 17V12Q28 10 27 12V17Q27 30 15 30Q3 30 2 18ZM7 8L9 18Q10 24 15 24Q21 24 21 17V8ZM35 8V17Q35 24 41 24Q46 24 47 18L49 8Z"/></svg>Frameform</div>
   <div class="vline"></div>
+  <button id="easyStart" title="Easy Mode for quick field frames"><i data-icon="snap"></i><span>Easy<span class="ez-wide"> Mode</span></span></button>
+  <span class="ez-only" id="ez-badge">Easy<span class="ez-wide"> Mode</span></span>
   <div class="filewrap">
     <button id="file" aria-expanded="false" aria-controls="filemenu">File <i data-icon="down"></i></button>
     <div id="filemenu" hidden>
@@ -30,6 +32,8 @@
     <button id="undo" aria-label="Undo" title="Undo (Ctrl or ⌘ Z)"><i data-icon="undo"></i></button>
     <button id="redo" aria-label="Redo" title="Redo (Ctrl or ⌘ Shift Z)"><i data-icon="redo"></i></button>
   </div>
+  <button class="ez-only" id="ez-new"><i data-icon="plus"></i>New pair</button>
+  <button class="ez-only bordered" id="ez-exit" title="Return to your separate full editor workspace" aria-label="Full editor"><span><span class="ez-wide">Full </span>Editor</span></button>
   <button id="guide" title="Sizing and printing guide" aria-label="Guide"><i data-icon="help"></i><span>Guide</span></button>
   <button class="action" id="export"><i data-icon="download"></i>Export</button>
 </header>
@@ -98,6 +102,7 @@
        </section>
        <div class="group actions2"><button id="paper" class="bordered">Paper template</button><button class="bordered" id="mockup">Light fit print</button></div>
      </div>
+     <div id="ez-panel" class="toolPage" hidden></div>
      <div id="field" class="toolPage" hidden></div>
      <div id="build" class="toolPage" hidden>
        <section class="group">
@@ -121,10 +126,11 @@
        <button class="solid" id="factory"><i data-icon="printer"></i>Print setup & reports</button></section>
      </div>
     </div>
+   <section id="ez-tray" class="ez-only" aria-label="Print files"></section>
   </aside>
 </main>
 <footer>
-  <div class="credits">Green Shoe Garage <span>·</span> <span>Frameform v2.2.0</span></div>
+  <div class="credits">Green Shoe Garage <span>·</span> <span>Frameform v2.3.0</span></div>
   <div id="stats"><span id="parts"><i data-icon="cube"></i>3 parts</span><span id="mass"></span><button id="cost" title="Edit filament price and density"></button></div>
 </footer>
 <dialog id="dialog" aria-labelledby="dialogTitle">

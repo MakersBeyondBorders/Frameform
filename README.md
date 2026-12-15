@@ -1,10 +1,23 @@
-# Frameform v2.2.0
+# Frameform v2.3.0
 
 Green Shoe Garage • Eyeglass frame designer • December 15, 2026
 
 Open **dist/index.html** in a current desktop browser or copy the contents of **dist/** into any static web directory. This single HTML file includes the editor, 3D models, examples, font, local face detection and export tools. No build step, server code, account or external assets are needed to self-host it. Serve over HTTPS for the optional camera. If camera access is unavailable, choose a portrait file.
 
-## Build a field frame
+## Easy Mode for field teams
+
+Open **Frameform-Easy-v2.3.0.html** in a browser before leaving the workshop. It runs offline and starts in Easy Mode. On a hosted copy, select **Easy Mode** or bookmark the app URL ending in `#easy`. The full editor is still available.
+
+1. **Measure both loose lenses.** The 48 mm circles and 2 mm edges are examples. Use **Both lenses** only for matching outlines and thicknesses. Otherwise enter **Left** and **Right** separately as worn. Measure the edge at the top, bottom, nose and outer side. Use the maximum. For four readings or notes, select one side and choose **Edit lens record**.
+2. **Match the outline.** Round takes a diameter of 42–50 mm. Oval takes an elliptical width of 42–60 mm and height of 30–50 mm. Use **Trace** for other supported smooth convex shapes. Calibrate a flat photo or import one outline. **Saved** loads stock one side at a time. The model uses a flat seat and supports a maximum edge thickness of 0.8–5.6 mm in 0.05 mm steps. A circle can rotate.
+3. **Check frame fit.** Measure the gap between lens edges and straight arm reach on a reference frame. Choose **1:1 fit sheet** and print at 100% on portrait A4 or Letter. Verify the 50 mm scale, then compare the actual lenses to the solid lines. Check pockets and ring engagement with non-optical blanks using **Test & assembly**.
+4. **Set the printer bed.** Tap the bed size next to the part count. Choose a preset or enter the printer’s usable dimensions. **Download frame** gives one 3MF or one ZIP with all the plates. Open each plate in your slicer, check units, compensation, material, support and layers, then produce the toolpaths for your printer. If any part exceeds the bed, the app offers nominal STLs and withholds a partial plate.
+5. **Check the assembly.** The front, two arms and two retaining rings print separately. The fixed arm tabs require a compatible bond after testing. Keep adhesive off lenses and rings. **All files · ZIP** includes the project, STLs, diagrams and full build notes. See the test instructions below before handling any real optics.
+6. **Save or start another pair.** Tap the pair name for an anonymous job number. Use the save status icon for **Save JSON** or **Copy to editor**. The latter replaces the full editor’s active design with a copy. Simply switching back to the full editor restores the previous design. Use **New pair** to return to the example measurements and advance the default pair number. The printer settings and lens stock are shared between modes.
+
+The release ZIP includes a 48 mm round bench example under **examples/Easy-48mm/**. Start with the single-eye test kit. Choose the 220 mm 3MF or the two 180 mm plates for the example frame if the bench test succeeds. The examples demonstrate the workflow and have no physical validation.
+
+## Build a field frame in the full editor
 
 Select **Field → Enable Field Mode** to start with the current frame. On an empty workspace, use **Start with Wayfarer**. For a direct link to the Field panel, append `#field-mode` to the app URL. Opening the link leaves an existing standard frame unchanged until you enable the mode.
 
@@ -63,7 +76,7 @@ Workbench estimates **21.4 g**, about **$0.43** at $20/kg and 1.24 g/cm³, for t
 
 The app processes images locally. It does not send photos or designs to a service. The editable project stores contours, dimensions and design settings. Portraits and source photos are excluded. Check measurements and credits before sharing JSON or a comparison image.
 
-Autosave covers one workspace per browser and origin. **File → New frame** starts empty. Reset restores the default frame. Undo and redo apply within the session. **Save project JSON** backs up the workspace. **Open project** accepts Frameform v1 and v2 JSON. Frameform 2.2 shares the 2.1 workspace and can read earlier v2 and v1 autosaves. Field projects use schema 3 and require version 2.1 or later. Back up lens stock separately under **Saved lenses → Export stock**. Keep stock identifiers anonymous. Project files and test kits may include lens measurements and notes. **Collection → Transfer → Full backup** includes saved frames, revision history and fit profiles. Import **examples/Green-Shoe-Collection.json** there to add the four examples to your saved gallery. The gallery is local. Share files explicitly. Browser data can be cleared or unavailable, especially in private windows or with local files.
+Autosave keeps one draft per editor in this browser and origin. Each editor has its own undo history until reload. **File → New frame** starts empty. Reset restores the default frame. Undo and redo apply within the session. **Save project JSON** backs up the workspace. **Open project** accepts Frameform v1 and v2 JSON. The full editor in Frameform 2.3 shares the 2.1 workspace and can read earlier v2 and v1 autosaves. Field projects use schema 3 and require version 2.1 or later. Back up lens stock separately under **Saved lenses → Export stock**. Keep stock identifiers anonymous. Project files and test kits may include lens measurements and notes. **Collection → Transfer → Full backup** includes saved frames, revision history and fit profiles. Import **examples/Green-Shoe-Collection.json** there to add the four examples to your saved gallery. The gallery is local. Share files explicitly. Browser data can be cleared or unavailable, especially in private windows or with local files.
 
 ## Physical validation still required
 

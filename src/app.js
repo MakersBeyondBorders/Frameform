@@ -9,10 +9,11 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function setStatus(s,warn=false){$('status').textContent=s;$('saveInfo').title=s;$('saveInfo').classList.toggle('warn',warn);$('saveInfo').setAttribute('aria-label',s)}
 function notify(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>t.hidden=true,4300)}
 function persist(){
+  const key=Easy.active?Easy.key:designKey;
   clearTimeout(saveTimer);
   try{
-    if(corrupt){const prev=localStorage.getItem(designKey);if(prev)localStorage.setItem(designKey+'.recovery',prev);corrupt=false}
-    localStorage.setItem(designKey,projectJSON());setStatus('Saved locally');
+    if(corrupt){const prev=localStorage.getItem(key);if(prev)localStorage.setItem(key+'.recovery',prev);corrupt=false}
+    localStorage.setItem(key,projectJSON());setStatus('Saved locally');
   }catch{setStatus('Unsaved · save file',true)}
 }
 function queueSave(){
@@ -93,7 +94,7 @@ function refresh(rebuild=true,live=false){
    const s=$(key);s.value=p[key];s.style.setProperty('--fill',100*(p[key]-min)/(max-min)+'%');
    $('n-'+key).value=p[key];
  }
- updateTools();updateField();historyState();updateStats();requestDraw(live);
+ updateTools();updateField();historyState();updateStats();if(Easy.active)Easy.sync();requestDraw(live);
 }
 function overall(q){return Math.max(...q.outer.map(a=>a[0]))-Math.min(...q.outer.map(a=>a[0]))}
 function updateStats(){
@@ -114,6 +115,7 @@ function requestDraw(fast=false){
    if(!m)measuring=false;
    document.body.classList.toggle('fieldSingle',fieldSingle());
    $('sizes').innerHTML=fieldSingle()?'<b>'+sideTitle(fieldSide)+' eye · '+(fieldView==='apart'?'Exploded':'Fitted')+'</b><em></em>'+SnapRim.seat(p.field,fieldSide)+' mm pocket':m?'<b>'+sizeLabel()+'</b><em></em>'+overall(m).toFixed(1)+' mm wide':'New design';
+   if(Easy.active&&m)$('sizes').textContent=overall(m).toFixed(1)+' mm wide · Fixed arms';
    $('measure').setAttribute('aria-pressed',measuring);
    for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===cam.mode);
    $('hint').innerHTML='<i>'+icon(measuring?'ruler':'orbit')+'</i>'+(measuring?'Measurements in mm':'Drag to rotate');
@@ -188,4 +190,5 @@ function bindCamera(){
 }
 controls();bindCamera();restore();bindFiles();bindTools();bindField();refresh();
 if(p.field||location.hash==='#field-mode')showField();
-window.addEventListener('hashchange',()=>{if(location.hash==='#field-mode')activatePanel('field')});
+Easy.bind();
+window.addEventListener('hashchange',Easy.route);

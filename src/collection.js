@@ -11,7 +11,7 @@ const ffCollection=(()=>{
    if(typeof text!=='string'||text.length>max||/[\x00-\x1F\x7F]/.test(text)||(required&&!text.trim()))throw Error('Check names and credits. Use plain text within the displayed limits.');
    return text.trim();
  }
- const validate=d=>parseProject(JSON.stringify({app:'Frameform',version:'2.2.0',schema:d.field?3:2,units:'mm',design:d}));
+ const validate=d=>parseProject(JSON.stringify({app:'Frameform',version:'2.3.0',schema:d.field?3:2,units:'mm',design:d}));
  function measures(d){
    return Object.fromEntries(fitKeys.filter(k=>Object.hasOwn(d,k)).map(k=>[k,d[k]]));
  }
@@ -275,7 +275,7 @@ const ffCollection=(()=>{
        write(db=>db.frames.push({...frame,name,favorite:false,revs:[{at:Date.now(),design}]}));
        filter=frame.group;liked=false;gallery('Saved '+name+' as a separate frame.');
      });
-     act('project',()=>download({app:'Frameform',version:'2.2.0',units:'mm',schema:designOf(frame,rev()).field?3:2,design:designOf(frame,rev())},'Frameform-v'+(rev()+1)+'.frameform'));
+     act('project',()=>download({app:'Frameform',version:'2.3.0',units:'mm',schema:designOf(frame,rev()).field?3:2,design:designOf(frame,rev())},'Frameform-v'+(rev()+1)+'.frameform'));
      act('share',()=>download({...empty(),frames:[frame]},'Frameform-History'));
    }
    function compare(){

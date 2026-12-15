@@ -2,7 +2,7 @@
 // files retain nominal dimensions. Only the nested 3MF plates use calibration.
 const fabrication = (() => {
  const id='green-shoe.frameform.factory.v2';
- const version='Frameform v2.2.0';
+ const version='Frameform v2.3.0';
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const numeric=(x,d=2)=>Number(x.toFixed(d));
  const xmlNum=x=>String(numeric(x,9));
@@ -515,7 +515,15 @@ DATA;
   }
   drawBuild();drawLog();
  }
- return {mf,step,dxf,plan,config,files,panel,report,csv,layout,plateFiles};
+ function setBed(x,y,z){
+  const bed={x,y,z};
+  for(const [k,a] of Object.entries(bed)){
+   const [name,lo,hi]=settings[k];
+   if(!Number.isFinite(a)||a<lo||a>hi)throw Error(name+' must be '+lo+'–'+hi+'.');
+  }
+  return write(id,{...config(),...bed});
+ }
+ return {mf,step,dxf,plan,config,files,panel,report,csv,layout,plateFiles,machines,setBed};
 })();
 function factoryDialog(){fabrication.panel()}
 function factoryFiles(solids){return fabrication.files(solids)}

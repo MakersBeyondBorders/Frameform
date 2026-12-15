@@ -22,6 +22,7 @@ function fieldPose(){
  return b;
 }
 function fieldDialog(side=fieldSide){
+ if(Easy.active){$('dialog').close();return}
  fieldSide=side;
  if($('dialog').open)$('dialog').close();
  activatePanel('field');fieldFocus();
@@ -330,7 +331,7 @@ function fieldKit(side){
  files['assembly-map.svg']=fieldMap(side);
  files['nominal-blank.svg']=LensLab.exportVector(LensLab.normalize(q.q),'svg');
  files['frame.frameform.json']=projectJSON();
- files['START-HERE.txt']=['Frameform v2.2.0  /  Green Shoe Garage','One-eye snap test  /  '+p.name,fieldSummary(p,side),
+ files['START-HERE.txt']=['Frameform v2.3.0  /  Green Shoe Garage','One-eye snap test  /  '+p.name,fieldSummary(p,side),
  'Use mm at 100%. All test files are nominal, including 3MF. Apply equivalent compensation in your slicer if the full frame uses shrinkage correction. Keep your printer, material and settings consistent.',
  'First print pocket.stl, '+side+'-blank.stl and ring-2-250um.stl.'+(p.field.liners?' Print both liners in flexible stock.':'')+' The two other rings let you compare latch gaps on the same pocket. The dummy blank is for mechanical tests only.',
  plan.oversize.length?'Some parts exceed your selected printer volume. Use a larger bed. No automatic 3MF provided.':'The 3MF set includes all three ring variants. Choose either 3MF or individual STLs.',

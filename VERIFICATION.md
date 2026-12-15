@@ -1,6 +1,18 @@
-# Frameform v2.2.0 verification
+# Frameform v2.3.0 verification
 
 December 15, 2026 • Green Shoe Garage
+
+## Easy Mode checks in 2.3.0
+
+| Check | Observed result |
+| --- | --- |
+| Fast entry | Tested the Easy Mode button, direct link, matching rounds, independent ovals with fractional dimensions, invalid input and recovery, saved lens selection, mirrored tracing, undo and redo. Draft and undo history stayed separate from the full editor. A copy opened in the full editor. |
+| Paper comparison | The generated SVG uses one millimeter per viewBox unit. The workflow test checked both sets of measurements in an asymmetric pair. The sheet includes a 50 mm ruler. Actual print scale and pagination remain printer dependent. |
+| Browser | The Chromium desktop preview completed both a 220 mm single-plate download and a 180 mm two-plate ZIP download. Simulated phone widths of 320 and 390 CSS pixels opened on the lens measurements without horizontal overflow. No physical phone download was tested. |
+| Manufacturing | The 48 mm round example produced five parts on one plate at 220 mm or three plus two on a 180 mm bed. A 150 mm bed blocked the incomplete plate and preserved the STL option. lib3mf read all five test files without warnings, including the single plate, the two compact plates, the plate inside the full kit and the one-eye fixture. |
+| Compatibility | All 72 original field frame cases and six one-eye fixtures matched the previous release byte for byte. The saved v2.1 design and its print log passed the restore check. No geometry changes were made to the existing frame and retainer generators. |
+
+Run `node tests/easy-mode.cjs` with the workflow dependencies under **Reproduce**. Supplying an output directory saves the example 3MF, compact plates ZIP, single-eye test ZIP and full print kit. The tests exercise the built HTML and intercept the final file save. No physical fit, retention, print speed, dispensing or safety claim follows from these tests.
 
 ## Field editor checks in 2.2.0
 

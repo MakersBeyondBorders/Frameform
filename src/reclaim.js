@@ -279,7 +279,7 @@ function reclaimDialog(selectedEye){
    right=make('right',m.lensR?flip(m.lensR):m.lens);
  }catch(e){problem('Cannot load curve',e.message);return}
  const start={left,right};
- let state=JSON.parse(JSON.stringify(start)),side=selectedEye==='right'?'right':'left',selected=0,linked=p.field?false:p.trace?p.trace.linked:true;
+ let state=JSON.parse(JSON.stringify(start)),side=selectedEye==='right'?'right':'left',selected=0,linked=Easy.active?Easy.paired:p.field?false:p.trace?p.trace.linked:true;
  let photo=null,drag=null,pendingImage=0,graphMap=null,undo=[],isOpen=true;
  const d=()=>state[side],other=()=>side==='left'?'right':'left';
  const copy=x=>JSON.parse(JSON.stringify(x));
@@ -336,7 +336,7 @@ function reclaimDialog(selectedEye){
         '<details><summary>'+(p.field?'Reference &amp; files':'Lens record &amp; files')+'</summary><div '+(p.field?'hidden':'')+'>'+
         labelNum('Edge','Edge thickness, mm',0,0,20,.01)+'</div>'+
         '<label>Reference mark<input type="text" maxlength="80" id="rlNote" placeholder="e.g. notch at top, left eye"></label>'+
-        (p.field?'<p class="small">Set edge thickness in the Field panel after applying the outline.</p>':'<p class="small">This note stays with the eye. Field Mode can use thickness as a starting value.</p>')+
+        (p.field?'<p class="small">Check edge thickness after applying the outline.</p>':'<p class="small">This note stays with the eye. Field Mode can use thickness as a starting value.</p>')+
         '<div class="rlTools">'+btn('Svg','Save SVG')+btn('Dxf','Save DXF')+'</div></details>'+
       '</div><div class="rlControls" id="rlPhotoGuide" hidden>'+
        '<h3>Photo scale <span>mm</span></h3>'+
@@ -350,7 +350,7 @@ function reclaimDialog(selectedEye){
       '<div id="rlMessage" role="status"></div>'+
       '<p class="small rlSafety">A 2D contour cannot establish edge curvature, lens retention or optical alignment. Check a single rim first and have an optician verify the fit.</p></div>';
  const actions=[['Cancel']];
- if(p.trace)actions.push(['Unlock shape',()=>{change({...p,trace:null});notify('Preset dimensions restored. Undo to recover your trace.')}]);
+ if(p.trace&&!Easy.active)actions.push(['Unlock shape',()=>{change({...p,trace:null});notify('Preset dimensions restored. Undo to recover your trace.')}]);
  actions.push([p.field?'Apply outlines':'Apply & lock',()=>{
    try{
      if(photo)err('Use the traced curve or discard the photo before applying.');
@@ -367,9 +367,10 @@ function reclaimDialog(selectedEye){
      }
      const groove=read('Groove','Groove depth',0,.8),bevel=read('Bevel','Center shift',-.5,.5);
      const updated={...p,trace:validateTrace(trace),groove,bevel};
+     if(Easy.active)Easy.traceEdited(updated,side);
      if(change(updated)===false)return false;
      if(p.field){fieldSide=side;updateField();if(currentPanel==='field')fieldCamera()}
-     notify(p.field?sideTitle(side)+' outline applied. Check its thickness in Field.':'Custom openings locked. Check each eye with a test rim.');
+     notify(Easy.active?'Outline applied. Verify the thickest edge.':p.field?sideTitle(side)+' outline applied. Check its thickness in Field.':'Custom openings locked. Check each eye with a test rim.');
    }catch(e){message(e.message,true);return false}
  },'action']);
  dialog(p.field?'Trace lens outlines':'Lens outlines',content,actions);
