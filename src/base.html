@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Frameform · 3D Eyeglass Frame Designer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cpath fill='none' stroke='%23ff5721' stroke-width='6' d='M4 16H19V26Q19 34 11 34T4 26ZM30 16H46V26Q46 34 38 34T30 26ZM19 20H30'/%3E%3C/svg%3E">
+<style>
+/*STYLES*/
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 56 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 4Q0 1 3 1H21Q25 1 26 5H30Q31 1 35 1H53Q56 1 56 4L54 18Q53 30 41 30Q29 30 29 17V12Q28 10 27 12V17Q27 30 15 30Q3 30 2 18ZM7 8L9 18Q10 24 15 24Q21 24 21 17V8ZM35 8V17Q35 24 41 24Q46 24 47 18L49 8Z"/></svg>Frameform</div>
+  <div class="vline"></div>
+  <div class="filewrap">
+    <button id="file" aria-expanded="false" aria-controls="filemenu">File <i data-icon="down"></i></button>
+    <div id="filemenu" hidden>
+      <button class="menuTool" id="mob-collection"><i data-icon="library"></i>Collection</button><button class="menuTool" id="mob-reclaim"><i data-icon="trace"></i>Lens lab</button><button class="menuTool" id="mob-mirror"><i data-icon="face"></i>Try on</button><button id="fresh"><i data-icon="plus"></i>New frame</button>
+      <button id="open"><i data-icon="folder"></i>Open project</button>
+      <button id="save"><i data-icon="save"></i>Save project JSON</button>
+      <button id="reset"><i data-icon="reset"></i>Reset design</button><button id="print"><i data-icon="printer"></i>Print fit sheet</button>
+    </div>
+    <input type="file" accept=".json,application/json" id="import" hidden>
+  </div>
+  <button class="headerTool" id="collection"><i data-icon="library"></i>Collection</button><button class="headerTool" id="reclaim"><i data-icon="trace"></i>Lens lab</button><button class="headerTool" id="mirror"><i data-icon="face"></i>Try on</button><div class="spacer"></div>
+  <button id="saveInfo"><i data-icon="checkcircle"></i><span id="status" role="status">Saved locally</span></button>
+  <div class="history">
+    <button id="undo" aria-label="Undo" title="Undo (Ctrl or ⌘ Z)"><i data-icon="undo"></i></button>
+    <button id="redo" aria-label="Redo" title="Redo (Ctrl or ⌘ Shift Z)"><i data-icon="redo"></i></button>
+  </div>
+  <button id="guide" title="Sizing and printing guide" aria-label="Guide"><i data-icon="help"></i><span>Guide</span></button>
+  <button class="action" id="export"><i data-icon="download"></i>Export</button>
+</header>
+<main>
+  <section id="stage" aria-label="Frame preview">
+    <div id="viewport">
+      <canvas id="preview" tabindex="0" aria-label="3D frame preview. Drag or use arrow keys to rotate, plus and minus to zoom."></canvas>
+    </div>
+    <div id="identity">
+      <button id="rename" title="Rename frame"><span id="name"></span><i data-icon="edit"></i></button>
+      <div id="sizes"></div>
+    </div>
+    <div class="stageTools">
+      <button id="measure" title="Show measurements" aria-label="Measurements" aria-pressed="false"><i data-icon="ruler"></i><span>Measure</span></button>
+      <button id="explode" title="Exploded view" aria-label="Exploded view" aria-pressed="false"><i data-icon="layers"></i></button><button id="expand" title="Expand preview" aria-label="Expand preview" aria-pressed="false"><i data-icon="expand"></i></button>
+    </div>
+    <div id="empty" hidden><i data-icon="glasses"></i><b>Choose a frame shape</b><span>Your design will appear here.</span></div>
+    <div id="camera">
+      <div id="views" role="group" aria-label="Camera angle">
+        <button data-view="3D"><i data-icon="cube"></i>3D</button><button data-view="Front">Front</button><button data-view="Side">Side</button><button data-view="Top">Top</button>
+      </div>
+      <div id="hint"><i data-icon="orbit"></i><span>Drag to rotate</span></div>
+    </div>
+    <div id="zoom">
+      <button title="Zoom in" aria-label="Zoom in" id="zoomIn"><i data-icon="plus"></i></button>
+      <button title="Zoom out" aria-label="Zoom out" id="zoomOut"><i data-icon="minus"></i></button>
+      <button title="Reset view" aria-label="Reset view" id="home"><i data-icon="focus"></i></button>
+    </div>
+    <div id="origin" aria-hidden="true"></div>
+  </section>
+  <aside id="inspector" aria-label="Customize your frame">
+    <div id="tabs" aria-label="Design tools">
+    <button data-panel="design" aria-pressed="true"><i data-icon="pen"></i>Design</button>
+    <button data-panel="fit" aria-pressed="false"><i data-icon="ruler"></i>Fit</button>
+    <button data-panel="build" aria-pressed="false"><i data-icon="cube"></i>Build</button>
+    </div>
+    <button id="advice" hidden></button><div id="scroll">
+     <div id="design" class="toolPage">
+      <section class="group"><div class="row"><h2>Frame shape</h2><button class="muted" id="showStyles">All 24 styles<i data-icon="grid"></i></button></div><div id="shapes"></div><div id="lock" hidden><p class="small">Lens outlines are locked. Edit or release them in Lens lab.</p><button class="bordered" id="editLens">Edit outlines</button></div></section>
+      <section class="group"><div class="row"><h2>Frame color</h2><span id="shade"></span></div>
+        <div id="colors"></div>
+        <div class="inlineOpt"><label><input type="checkbox" id="dual">Separate arm color</label><input id="armColor" type="color" aria-label="Temple color" hidden></div>
+      </section>
+      <section class="group"><div class="row"><h2>Dimensions</h2><button class="muted" id="sizing">Size guide<i data-icon="help"></i></button></div>
+        <div id="basic"></div>
+      </section>
+      <div class="group actions2"><button id="decorate" class="bordered"><i data-icon="layers"></i>Accessories</button>
+       <button id="shuffle" class="bordered"><i data-icon="shuffle"></i>Shuffle</button></div>
+     </div>
+     <div id="fit" class="toolPage" hidden>
+       <section class="group">
+        <div class="row"><h2>Frame width</h2><button id="profilesBtn" class="muted">Fit profiles<i data-icon="library"></i></button></div>
+        <div class="control"><label for="totalWidth">Overall target</label><input type="range" id="totalWidth" step=".5"><div class="number"><input type="number" step=".5" id="totalN" aria-label="Target overall width in millimeters"><span>mm</span></div></div>
+        <p class="small" id="widthHint"></p><div id="widthFit"></div>
+       </section>
+       <section class="group"><div class="row"><h2>Bridge & wrap</h2><button id="gauge" class="muted"><i data-icon="download"></i>Nose gauge</button></div>
+        <div class="choice" id="bridgeStyle"></div><div id="bridgeFit"></div>
+       </section>
+       <section class="group"><div class="row"><h2>Temple fit</h2></div>
+        <div class="inlineOpt"><label><input type="checkbox" id="asym">Independent left and right</label></div>
+        <div id="templeFit"></div><div id="armFit"></div>
+       </section>
+       <section class="group"><div class="row"><h2>Pupil references</h2><button id="reference" class="muted">Show on frame</button></div>
+        <p class="small">Enter a measured distance if available. The dots assume symmetric spacing. Use them only for a visual comparison.</p><div id="eyeFit"></div>
+       </section>
+       <div class="group actions2"><button id="paper" class="bordered">Paper template</button><button class="bordered" id="mockup">Light fit print</button></div>
+     </div>
+     <div id="build" class="toolPage" hidden>
+       <section class="group">
+        <div class="row"><h2>Hinge</h2><button id="test" class="muted"><i data-icon="download"></i>Test kit</button></div>
+        <select class="ffselect" id="hinge" aria-label="Hinge type"></select>
+        <div id="pivotFit"></div>
+        <div id="animation" hidden>
+         <div class="row"><button id="animate"><i data-icon="play"></i>Fold</button><button id="quickcheck" class="muted">Check collisions</button></div>
+         <input type="range" min="0" max="180" step="1" value="0" aria-label="Left then right folding preview" id="angle">
+         <div id="motion" class="small" aria-live="polite"></div>
+        </div>
+        <button class="link" id="assemblyHelp">Assembly instructions</button>
+       </section>
+       <section class="group"><div class="row"><h2>Rims</h2><button class="muted" id="rings"><i data-icon="download"></i>Test rims</button></div>
+        <div id="rimBuild"></div>
+        <div class="inlineOpt"><label><input type="checkbox" id="split">Split front at groove plane</label></div>
+        <p class="small" id="rimHint"></p>
+       </section>
+       <section class="group"><h2>Manufacturing</h2>
+       <p class="small">Arrange build plates, check walls and overhangs, choose a material and record physical tests.</p>
+       <button class="solid" id="factory"><i data-icon="printer"></i>Print setup & reports</button></section>
+     </div>
+    </div>
+  </aside>
+</main>
+<footer>
+  <div class="credits">Green Shoe Garage <span>·</span> <span>Frameform v2.0.0</span></div>
+  <div id="stats"><span id="parts"><i data-icon="cube"></i>3 parts</span><span id="mass"></span><button id="cost" title="Edit filament price and density"></button></div>
+</footer>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <div class="row"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div id="body"></div>
+  <div id="actions"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<article id="sheet"></article>
+<script>
+/*CODE*/
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+#dialog:has(#rlLab){width:min(965px,96vw);max-width:96vw;max-height:94dvh}
+#rlLab{font-size:15px;line-height:1.42}
+#rlEditor{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr);gap:22px}
+#rlLab .rlTools,#rlLab .rlFoot,#rlLab .rlSwitch,#rlLab .rlMirror{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#rlLab .rlTools{margin:10px 0}
+#rlLab #rlTabs{margin:3px 0 17px}
+#rlLab .rlSwitch{border:1px solid var(--line);gap:2px;border-radius:12px;padding:3px;background:#f3f3f1}
+#rlLab .rlSwitch button{min-width:95px}
+#rlLab .rlSwitch button[aria-pressed=true],#rlLab #rlPhotoActions button[aria-pressed=true]{background:#242523;color:#fff}
+#rlLab .rlMirror{gap:6px;padding:6px;font-size:14px;cursor:pointer}
+#rlLab .rlMirror input{width:17px;height:17px;accent-color:var(--accent)}
+#rlLab .rlSpring{flex:1}
+#rlLab button{min-height:36px;font-size:14px;padding:0 11px;white-space:nowrap;line-height:1.2}
+#rlLab .rlBoard{border:1px solid #dededa;overflow:hidden;border-radius:14px;background:#f6f6f3}
+#rlLab .rlBoard:focus-within{outline:2px solid #2458a0;outline-offset:1px}
+#rlCanvas{width:100%;height:clamp(260px,42vh,400px);touch-action:none;cursor:crosshair}
+#rlLab .rlFoot{margin-top:7px;color:var(--text);justify-content:space-between;font-size:14px}
+#rlLab .rlFoot b{color:var(--ink);font-variant-numeric:tabular-nums}
+#rlLab #rlCurrent{font-size:14px;min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+#rlLab .rlControls{padding:16px;background:#f6f6f4;border-radius:14px;min-width:0}
+#rlLab .rlControls h3{display:flex;justify-content:space-between;align-items:baseline;gap:5px;margin:16px 0 10px;font-size:17px}
+#rlLab .rlControls h3:first-child{margin-top:0}
+#rlLab .rlControls h3 span{color:var(--text);font-size:13px;letter-spacing:0;font-weight:400}
+#rlLab .rlPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#rlLab .rlControls input:not([type=checkbox]){font-variant-numeric:tabular-nums;padding:8px 9px;font-size:16px;line-height:1.2;min-width:0;background:white;color:var(--ink);border:1px solid #d5d6d1}
+#rlLab .rlControls input:invalid{border-color:#be380d}
+#rlLab label{display:block;font-size:14px;min-width:0}
+#rlLab .rlControls button{background:#fff}
+#rlLab .rlControls button:hover{background:#fff6f1}
+#rlLab details{border-top:1px solid #ddded9;padding-top:8px}
+#rlLab summary{display:list-item;font-size:15px;list-style:disclosure-closed inside;letter-spacing:-.2px}
+#rlLab details[open] summary{list-style-type:disclosure-open}
+#rlLab summary::-webkit-details-marker{display:inline}
+#rlLab #rlMessage:not(:empty){background:#eaf4ec;color:#245742;padding:10px 13px;border-radius:10px;font-size:14px;margin-top:14px}
+#rlLab #rlMessage.error:not(:empty){color:#8b290a;background:#ffede3}
+#rlLab .rlSafety{margin:14px 0 0}
+#dialog:has(#rlLab) #actions{margin-top:16px}
+@media(max-width:790px){
+ #rlEditor{grid-template-columns:minmax(0,1fr);gap:12px}
+ #rlLab #rlTabs{margin-bottom:10px}
+ #rlLab button{min-height:39px;padding:0 9px}
+ #rlLab .rlSwitch button{min-width:75px}
+ #rlLab .rlTools{gap:6px}
+ #rlLab #rlPoints button{font-size:13px;padding:0 7px}
+ #rlLab .rlMirror{padding:3px}
+ #rlCanvas{height:clamp(230px,44vh,360px)}
+ #rlLab #rlCurrent{min-width:40px}
+ #rlLab #rlPhotoGuide{padding:12px}
+ #rlLab #rlImageUI .rlTools{margin:5px 0}
+}

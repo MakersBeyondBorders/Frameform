@@ -1,0 +1,75 @@
+#tabs{display:flex;gap:8px;padding:0 var(--pad);border-bottom:1px solid var(--line);flex-shrink:0}
+#tabs button{border-radius:0;flex:1;min-height:54px;position:relative;color:var(--text);font-size:15px;padding:0 6px}
+#tabs button[aria-pressed=true]{color:var(--ink)}
+#tabs button[aria-pressed=true]::after{content:'';position:absolute;inset:auto 0 -1px;height:3px;border-radius:2px;background:var(--accent)}
+#tabs button i svg{width:17px}
+#tabs button[aria-pressed=true] i{color:var(--accent)}
+#tabs button:hover{color:var(--ink)}
+.headerTool{gap:7px}#filemenu .menuTool{display:none}
+header{gap:8px}
+#stage .stageTools{gap:7px}
+#explode[aria-pressed=true]{background:var(--ink);color:white}
+#inspector{position:relative}
+#inspector .inlineOpt{margin:16px 0 -2px;font-size:14px;display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:25px}
+#inspector label,#styleSheet label{display:flex;align-items:center;gap:7px}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex:none;margin:0}
+#armColor{height:26px;width:44px;padding:0;border:0;background:none}
+#inspector #advice{padding:12px 16px;color:#823612;background:#fff0e6;text-align:left;font-size:14px;min-height:fit-content}
+.choice,.actions2{display:flex;gap:7px;align-items:center;justify-content:space-between}
+.actions2 button,.choice button{flex:1}
+.choice{margin-top:14px;background:#f1f1ef;padding:4px;border-radius:10px;gap:4px}
+.choice button{font-size:14px;font-weight:400;border:1px solid transparent;min-height:32px}
+.choice button[aria-pressed=true]{font-weight:700;background:white;box-shadow:0 1px 4px #0001;border-color:#dfdfdc}
+.ffselect{display:block;padding:10px 14px;width:100%;margin-top:14px;border:1px solid #d7d8d5;background:white;border-radius:9px;font-size:15px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='14' height='14' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m4 7 6 6 6-6' stroke='%23555555' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-position:calc(100% - 15px) center;background-repeat:no-repeat}
+#animation{margin:12px 0 0}#animate{border:1px solid var(--line);padding:0 14px}
+#motion:not(:empty){margin-top:8px}#angle{--fill:0%}
+.solid{background:var(--ink);color:white;padding:0 17px}
+button.solid:hover:not(:disabled){background:#424240}
+#build .link{color:#933719;margin:12px 0 0;padding:0;min-height:25px}
+#inspector p.small{margin:12px 0 0}
+#factory{margin-top:14px;width:100%}
+#allShapes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:17px}
+#allShapes button{display:flex;flex-direction:column;gap:2px;min-height:86px;border:1px solid var(--line)}
+#allShapes button[aria-pressed=true]{border-color:var(--accent);background:#fff2ec}
+#allShapes button svg{width:90px;height:44px;fill:var(--ink)}
+dialog:has(#styleSheet){width:min(690px,95vw)}
+.exportList{max-height:33vh;overflow:auto}
+dialog .exportList .item:first-child{padding-top:0}
+#toFactory{width:100%}
+#identity{max-width:calc(92% - 216px)}
+#sizes{flex-wrap:wrap;row-gap:2px}
+#more{display:none}
+#fit .number,#build .number{width:88px}
+#fit .control label,#build .control label{font-size:14px}
+#fit .control,#build .control{column-gap:12px}
+#design .group{padding-top:18px;padding-bottom:19px}
+#design .control{margin-top:14px}
+#design #shapes button{height:clamp(70px,8.9vh,86px)}
+#design #shapes{margin-top:13px}
+#design #colors{margin-top:14px}
+@media(max-width:1170px){#guide span,#status{display:none}.headerTool{font-size:14px;padding:0 6px}header{gap:5px;padding:0 16px}.history:before{margin:0 6px 0 0}}
+@media(max-width:1020px){#identity{max-width:calc(94% - 152px)}#guide{display:none}#filemenu .menuTool{display:flex}.headerTool{display:none}.history:before{display:none}#tabs button{min-height:48px}}
+@media(max-width:800px){
+ #tabs{padding:0 16px}
+ #scroll{max-width:600px}
+ #identity{max-width:calc(96% - 139px)}
+ #rename{font-size:20px}
+ #sizes{gap:5px}
+ #filemenu{max-height:calc(95dvh - 60px);overflow:auto}
+ #tabs button{font-size:14px}
+ #identity #sizes b{letter-spacing:0}
+ .stageTools button{padding:0 6px}
+ #fit .group,#build .group{scroll-margin-top:calc(43dvh + 70px)}
+}
+@media(max-width:580px){
+ #allShapes{grid-template-columns:repeat(3,1fr)}
+ #allShapes button{padding:4px;font-size:13px;min-width:0}
+ #allShapes button svg{width:90%}
+ header{padding:0 8px;gap:1px}
+}
+@media(max-width:375px){
+ #allShapes{grid-template-columns:repeat(2,1fr)}
+ #sizes em{display:none}
+ #identity{max-width:calc(100% - 140px)}
+ .actions2 button{font-size:13px}
+}

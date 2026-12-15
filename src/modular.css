@@ -1,0 +1,14 @@
+#ffmods .mRow{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;align-items:end;margin:12px 0}
+#ffmods label{display:block;font-size:14px;font-weight:700;min-width:0}
+#ffmods select,#ffmods input:not([type=checkbox]){display:block;font:inherit;font-size:15px;font-weight:400;color:var(--ink);height:42px;margin:4px 0 0;width:100%;min-width:0;background:#fff;border:1px solid #d6d7d4;border-radius:9px;padding:6px 8px}
+#ffmods select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#555 50%),linear-gradient(135deg,#555 50%,transparent 50%);background-size:5px 5px;background-repeat:no-repeat;background-position:right 15px top 18px,right 10px top 18px;padding-right:26px;text-overflow:ellipsis}
+#ffmods select:disabled{background-color:#eee;opacity:.6}
+#ffmods #mod-color{cursor:pointer;padding:2px 4px}
+#ffmods #mod-letters{text-transform:uppercase;letter-spacing:.15em}
+#ffmods #mod-svg{font-size:14px}
+#ffmods #mod-preview{margin:12px auto 9px;max-width:258px}
+#ffmods #mod-preview svg{display:block;border-radius:4px}
+#ffmods #mod-error{padding:8px 12px;color:#862c0b;background:#fff3e9;border-radius:9px;font-size:14px}
+#dialog:has(#ffmods) #actions{gap:6px}
+#dialog:has(#ffmods) #actions button{padding:0 10px}
+@media(max-width:390px){#ffmods .mRow{gap:7px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}#ffmods select{font-size:14px}#dialog:has(#ffmods) #actions button{padding:0 7px}}

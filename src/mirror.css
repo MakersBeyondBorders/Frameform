@@ -1,0 +1,66 @@
+/* Mirror is scoped to this dialog. No portrait pixels are part of the project. */
+#dialog:has(#ffm-main){width:min(1080px,96vw);max-height:94dvh}
+#dialog:has(#ffm-space[hidden]){width:min(540px,96vw)}
+#ffm-main{--ffm-border:#deded9;font-size:15px;line-height:1.45}
+#ffm-main button{min-height:38px}
+#ffm-start{text-align:center;padding:0 10px 1px}
+#ffm-start h3{font-size:22px;margin:21px 0 7px}
+#body #ffm-start p{margin:0 auto 20px;max-width:385px}
+#body #ffm-start p.small{margin:18px auto 4px}
+#ffm-welcome{background:radial-gradient(ellipse,#fff,#f1f1ed);border-radius:14px;padding:6px}
+#ffm-main canvas{display:block;height:auto;width:100%;touch-action:auto;cursor:default}
+#ffm-welcome canvas{max-width:385px;margin:auto}
+#ffm-main #ffm-video,#ffm-bake{position:absolute;inset:auto auto 0 0;width:1px;height:1px;overflow:hidden;pointer-events:none;visibility:hidden;z-index:-1}
+#ffm-main #ffm-bake canvas{width:760px;height:405px;max-height:none;max-width:none}
+#ffm-space{display:grid;grid-template-columns:minmax(0,1fr) minmax(254px,28%);gap:24px}
+#ffm-scene{min-width:0}
+.ffm-flex{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.ffm-bar{margin-bottom:12px;justify-content:flex-start}
+.ffm-bar button{flex-grow:1}
+#ffm-pair{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:13px;background:#f3f3ef;min-height:130px;overflow:hidden}
+.ffm-pane{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.ffm-pane b{max-width:100%;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 5px;color:#41413d;font-size:14px}
+#ffm-hot{position:relative;width:100%;flex:none}
+#ffm-main .ffm-handle{position:absolute;display:grid;place-content:center;transform:translate(-50%,-50%);padding:0;border:none;border-radius:50%;height:36px;width:36px;min-height:36px;cursor:move;background:transparent;touch-action:none;z-index:2}
+#ffm-main .ffm-handle::before{content:"";width:17px;height:17px;box-sizing:border-box;border:2px solid white;box-shadow:0 0 0 2px #292927,0 1px 8px #0005,inset 0 0 0 1px #292927;border-radius:50%}
+#ffm-main .ffm-handle::after{content:"";position:absolute;left:calc(50% - 2px);top:calc(50% - 2px);border-radius:50%;width:4px;height:4px;background:var(--accent);box-shadow:0 0 0 1px #fff}
+#ffm-main .ffm-handle:hover::before,#ffm-main .ffm-handle:active::before{box-shadow:0 0 0 2px var(--accent),0 1px 8px #0005,inset 0 0 0 1px var(--accent)}
+.ffm-markers{margin:13px 0 7px;gap:3px;justify-content:flex-start}
+#ffm-main .ffm-markers button{font-size:14px;padding:0 11px;min-height:36px;background:#f5f5f2}
+#ffm-main .ffm-markers button[aria-pressed=true]{background:var(--ink);color:white}
+#ffm-scale{display:flex;gap:12px;margin:12px 0 5px;align-items:flex-end}
+#ffm-scale>label:first-child{flex:1;min-width:0}
+#ffm-scale>label:last-child{width:132px;white-space:nowrap}
+#ffm-main label{display:block;font-weight:700;font-size:14px}
+#body #ffm-main select,#body #ffm-main input[type=number]{display:block;width:100%;height:40px;background:#fff;color:#2e2f2b;font-size:15px;font-weight:400;border:1px solid var(--ffm-border);padding:0 11px;border-radius:8px;margin:6px 0 0;overflow:hidden;text-overflow:ellipsis}
+#body #ffm-main select{appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,#555 50%),linear-gradient(135deg,#555 50%,transparent 50%);background-position:calc(100% - 18px) 17px,calc(100% - 12px) 17px;background-size:6px 6px;background-repeat:no-repeat;padding-right:28px}
+#ffm-tools{align-self:start;display:grid;gap:13px;min-width:0;border-left:1px solid var(--line);padding-left:24px}
+#ffm-tools>label{min-width:0}
+#ffm-main .ffm-slide{display:grid;grid-template-columns:1fr auto;gap:2px;align-items:center;font-weight:400}
+#ffm-tools output{font-variant-numeric:tabular-nums;color:var(--ink)}
+#body #ffm-tools input[type=range]{grid-column:1/-1;width:100%;padding:0;border:none;margin:0;height:23px}
+#ffm-tools .ffm-heading{justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;margin-bottom:-7px}
+#ffm-tools .ffm-heading button{color:var(--text);font-weight:400;min-height:32px}
+#body #ffm-tools p.small{margin:0}
+#body #ffm-status{margin:12px 0 0;padding:10px 12px;background:#f6f6f3;border-radius:8px;color:#353630;font-size:14px}
+#body #ffm-status:empty{display:none}
+#body #ffm-reading{margin-bottom:0}
+@media(max-width:810px){
+ #dialog:has(#ffm-main){padding:17px 16px;max-height:95dvh}
+ #ffm-space{display:block}
+ #ffm-tools{grid-template-columns:1fr 1fr;border:0;padding:16px 0 0;gap:12px}
+ #ffm-tools .ffm-heading,#ffm-tools p,#ffm-png,#ffm-tools .ffm-slide:has(#ffm-opacity){grid-column:1/-1}
+ #ffm-main .ffm-bar{gap:6px}
+ #ffm-main .ffm-bar button{padding:0 8px}
+ #ffm-main .ffm-markers button{padding:0 7px;font-size:13px;flex-grow:1}
+ #ffm-scale{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #ffm-scale>label:last-child{width:115px}
+ #body #ffm-main select,#body #ffm-main input[type=number]{font-size:16px}
+ #ffm-start{padding:0}
+}
+@media(max-width:390px){
+ #ffm-main .ffm-markers button{padding:0 5px}
+ #ffm-main .ffm-bar button{font-size:13px}
+ #ffm-main .ffm-slide{grid-template-columns:1fr}
+ #ffm-main .ffm-slide output{grid-row:2}
+}

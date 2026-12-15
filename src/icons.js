@@ -1,0 +1,35 @@
+const paths={
+ library:'M3 4h4v16H3zM10 4h3v16h-3zM15 5l4-1 3 15-4 1z',
+ trace:'M5 15C5 8 8 5 15 5M9 19c6 0 10-5 10-10M3 14h6v6H3zM15 3h6v6h-6z',
+ face:'M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4M3 15v4a2 2 0 0 0 2 2h4m6 0h4a2 2 0 0 0 2-2v-4M8 8v2m8-2v2m-8 5q4 4 8 0',
+ pen:'M3 20 6 8l9-4 5 5-4 9L3 21l7-7M13 3l8 8M13 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+ shuffle:'M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 5-4m4-5q2-3 4-3h3m-3-3 3 3-3 3',
+ play:'M6 3v18l15-9Z',
+ down:'M6 9l6 6 6-6', plus:'M5 12h14M12 5v14', minus:'M5 12h14',
+ folder:'M3 20V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v3M3 20h16l3-9H6z',
+ save:'M3 4a1 1 0 0 1 1-1h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM8 3v6h8V3M7 21v-7h10v7',
+ printer:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5H18',
+ checkcircle:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7.5 12l3 3 6-6',
+ check:'M5 12l4.5 4.5L19 7',undo:'M9 4 3 10l6 6M3 10h11q7 0 7 7v2',
+ redo:'M15 4l6 6-6 6m6-6H10q-7 0-7 7v2',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9.2 9a2.9 2.9 0 1 1 4.5 2.4Q12 12.5 12 14M12 17v.2',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v6M12 7v.25',
+ download:'M12 3v12M7 10l5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4',
+ edit:'M4 15 16 3a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1ZM14 5l5 5',
+ ruler:'M2 16 16 2l6 6L8 22ZM6 12l3 3m0-6 2 2m1-5 3 3',
+ expand:'M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6',
+ collapse:'M3 9h6V3m6 0v6h6M9 21v-6H3m18 0h-6v6',
+ focus:'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+ glasses:'M2 13 4 6l2-1m16 8-2-7-2-1M2 12h8v4a4 4 0 0 1-8 0ZM14 12h8v4a4 4 0 0 1-8 0ZM10 14q2-2 4 0',
+ cube:'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10',
+ orbit:'M6 7C.5 9 .5 15 8 16l-2-3m2 3-3 2M18 17c5.5-2 5.5-8-2-9l2 3m-2-3 3-2M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+ reset:'M3 11a9 9 0 1 1 2.5 7M3 5v6h6',
+ tune:'M3 6h3m4 0h11M3 18h9m4 0h5M3 12h12m4 0h2M10 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM19 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM16 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+ close:'M5 5l14 14M19 5 5 19',weight:'M5 9h14l3 12H2ZM15 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+ spool:'M6 5h12v14H6zM4 3h4M4 21h4M16 3h4m-4 18h4M3 9h3m12 6h3M9 5v14M12 5v14M15 5v14'
+};
+function icon(key){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[key]+'"/></svg>'}
+const $=id=>document.getElementById(id);
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));

@@ -1,0 +1,63 @@
+# Frameform v2.0.0 verification
+
+December 15, 2026 • Green Shoe Garage
+
+## Six development batches
+
+| Batch | Delivered | Remaining physical or operational check |
+| --- | --- | --- |
+| 1. Individual fit | Width, bridge shape, nose lift, pads, bow, arm reach, splay, tilt, bend, pupil references, gauge, paper patterns and thin samples | Compare printed measurements and contact surfaces to a known fit |
+| 2. Joints | Fixed, printed pin, filament, screw, snap and flexure options. Test kits, exploded view and fold sequence | Measure clearances, motion, retention, flex and wear |
+| 3. Design | 24 editable profiles, color separation, rim and brow options, engraved or raised plaques, local artwork and interchangeable pieces | Confirm print resolution, attachment security and material compatibility |
+| 4. Lens reuse | Calibrated tracing, perspective correction, editable curves, independent left/right openings, SVG and DXF contours, test rims and split fronts | Verify geometry with non-optical blanks and a qualified optical lab |
+| 5. Preview and collection | Local portrait and optional camera, point placement, comparison PNG, design versions, fit profiles, remix, shuffle, gallery and file exchange | Check cameras in actual target browsers. Transfer is local and file-based. |
+| 6. Fabrication | Bed and material settings, 3MF plates, faceted STEP, DXF, STL, BOM, build sheet, test records and standalone release | Confirm slicer results, toolpaths, actual material cost, cross-printer repeatability and physical test results |
+
+## Evidence
+
+| Test | Result |
+| --- | --- |
+| Production bundle | Embedded JavaScript parsed. Legacy v1 project migration preserved default dimensions and estimated mass. Invalid inputs were rejected. Schema 2 projects round-tripped. |
+| All 24 profiles | 144 deterministic configurations passed the in-app solid checks for the front, both temples, socket and tab. These include defaults, lower and upper bounds, and three seeded parameter combinations per style. |
+| Geometry regressions | Fixed precision failures in curved cap triangulation. The specific Wellington case passes. Split asymmetric lens seats, integrated pads, an extreme hinged design and all four gallery designs passed solid checks. |
+| Independent development checks | A curved-front sample set passed 72 independent mesh and 72 part-pair checks. This sample preceded the final integration. The checker uses CGAL through libigl and Manifold. |
+| Workbench print kit | All seven nominal STLs and nine joint test STLs passed independent mesh, orientation and self-intersection checks. The plate loaded in lib3mf with seven build items and zero warnings. The DXF contained five layers of geometry with zero ezdxf audit errors. |
+| Workbench STEP | OpenCascade read a single assembly root. All seven transferred solids passed validity checks. Their volumes matched the STL measurements within 0.001 mm³. |
+| Joint fixtures | 66 parts and 90 test pieces. 12 stop checks and 135 sampled poses passed expectations, including detection in 30 intentionally interfering cases. |
+| Browser review | Chromium desktop and simulated phone viewport. Exercised two-color styling, printed hinges, exploded and folded views, lens editing, locked contours after reload and ZIP export. The downloaded seven-part custom kit and its nine test pieces passed independent mesh checks. |
+| Manufacturing fixtures | Plate boundaries, compensation, invalid meshes and values, CAD output and private test record separation passed. |
+| Portrait | Unit tests covered reference scale and detection behavior. During module development a local sample portrait, simulated video callbacks, camera cleanup and PNG output were exercised. There was no live camera or real phone trial. |
+| Final bundled workflow | In an isolated DOM with canvas support, opened four gallery examples, saved a snapshot, accessed print setup, portrait and accessories, started an empty frame, and restored the prior design with Undo. |
+| Packaging | Dist contains only index.html. The standalone app embeds all four examples. The source archive includes a copy of the editable collection and the test suite. |
+
+## Reproduce
+
+Run from the source directory with Python 3 and a current Node.js. The core application has no npm runtime dependencies.
+
+```sh
+python3 build.py
+node tests/release.js dist/index.html Workbench.zip
+node tests/run.js 6
+node tests/hinge-check.js
+node tests/factory.cjs
+node tests/mirror-test.cjs
+```
+
+The optional workflow smoke test uses jsdom and @napi-rs/canvas. Supply both as Node development dependencies and run `node tests/workflow.cjs`. This checks the packaged DOM and event handlers. It cannot reproduce camera hardware or the visual layout of a physical phone.
+
+Independent geometry checks require NumPy, SciPy, libigl 2.6.3 with CGAL and manifold3d 4.0.0 in a separate Python environment. The small example below checks the exported STL set and one assembled configuration per style. Larger JSON sets take substantially more memory.
+
+```sh
+python3 -m zipfile -e Workbench.zip Workbench
+python3 tests/check.py Workbench/*.stl Workbench/test/*.stl
+node tests/run.js 1 cases.json
+python3 tests/check.py cases.json --precision float32
+```
+
+## Before wearable use
+
+No printed frame, hinge, insert, lens, coating, adhesive or skin-contact material has been physically validated. Mesh tests evaluate geometry. A collision screen cannot establish durability, strain limits or tolerances between sampled angles. The test log is a user record, with no implied certification.
+
+1. Record printer, slicer, orientation, material, batch, dimensions, settings and acceptance criteria. Test the joint and a rim sample first.
+2. Check finished surfaces, forces, play, retention, repeated cycles, temperature, moisture, skin suitability and second-machine repeatability. Record failures and revise the design.
+3. Arrange independent optician and lab review of the physical frame, lens fit, optical centers, alignment, mounting stresses and retention. Verify applicable requirements for the intended use and market. Reference starting points include [ISO 12870](https://www.iso.org/standard/75916.html) and [ISO 21987](https://www.iso.org/standard/65161.html). No conformity claim is made.

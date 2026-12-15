@@ -1,0 +1,32 @@
+dialog:has(.ffFab){width:min(540px,95vw)}
+#body .ffFab nav{position:sticky;top:-25px;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#f1f1ee;padding:5px;border-radius:12px;margin-bottom:14px}
+#body .ffFab nav button{padding:0 3px}
+#body .ffFab nav button[aria-pressed=true]{background:var(--ink);color:white}
+#body .ffFab .ffFabGrid,#body .ffFab .fabBeds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px}
+#body .ffFab label,#body .ffFab figcaption,#body .ffFab table,#body .ffFab small,#fabStatus,#fabIssue{font-size:14px}
+#body .ffFab select,#body .ffFab textarea{display:block;color:var(--ink);background:white;font:inherit;font-size:16px;border:1px solid #cfcfce;padding:8px;border-radius:8px;width:100%;margin:5px 0 10px}
+#body .ffFab input[type=number]{font-size:16px}
+#body .ffFab textarea{resize:vertical}
+#body .ffFab .fabCheck{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);min-height:47px}
+#body .ffFab .fabCheck select{width:115px;margin:4px 0}
+#body .ffFab .fabSummary{display:grid;gap:4px}
+#body .ffFab .fabSummary strong{font-size:20px;letter-spacing:-.65px}
+#body .ffFab .fabSummary span,#fabStatus{font-size:14px;color:var(--text)}
+#body .ffFab figure{margin:0;text-align:center;color:var(--text);padding:4px 0 12px}
+#body .ffFab figure:only-child{grid-column:1/-1}
+#body .ffFab figure svg{height:135px;max-width:100%}
+#body .ffFab .fabDownloads{gap:9px;margin:10px 0}
+#body .ffFab table{border-collapse:collapse;width:100%}
+#body .ffFab th,#body .ffFab td{padding:5px 3px;text-align:right;border-bottom:1px solid var(--line)}
+#body .ffFab th:first-child,#body .ffFab td:first-child{text-align:left}
+#body .ffFab summary{font-size:16px;list-style:inside disclosure-closed;display:list-item}
+#body .ffFab details[open] summary{list-style-type:disclosure-open}
+#body .ffFab details{border-bottom:1px solid var(--line);padding-bottom:8px}
+#body .ffFab .action{width:100%;margin:8px 0}
+#body .ffFab #fabIssue{color:#a02d13;padding-bottom:10px}
+@media(max-width:520px){
+ #body .ffFab nav{top:-19px}
+ #body .ffFab .ffFabGrid{column-gap:9px}
+ #body .ffFab .ffFabGrid label{display:flex;flex-direction:column;justify-content:space-between;gap:2px}
+ #body .ffFab .fabDownloads button{padding:4px}
+}
