@@ -1,0 +1,73 @@
+{
+  "app": "Frameform",
+  "version": "2.1.0",
+  "schema": 3,
+  "units": "mm",
+  "design": {
+    "name": "Field trial 01",
+    "shape": "Wayfarer",
+    "color": "#ec531c",
+    "width": 51,
+    "height": 39,
+    "bridge": 19,
+    "temple": 140,
+    "rim": 6,
+    "depth": 5.5,
+    "drop": 24,
+    "gap": 0.15,
+    "groove": 0,
+    "templeR": 140,
+    "asym": false,
+    "span": 0,
+    "splay": 0,
+    "tilt": 0,
+    "bend": 44,
+    "nose": 0,
+    "pad": 0,
+    "wrap": 0,
+    "bridgeStyle": "Arch",
+    "pd": 0,
+    "pupilHeight": 0,
+    "armColor": null,
+    "hinge": "fixed",
+    "play": 0.25,
+    "split": false,
+    "bevel": 0,
+    "trace": null,
+    "mods": null,
+    "brow": 0,
+    "credit": "",
+    "field": {
+      "left": {
+        "edges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "note": "",
+        "cx": null,
+        "cy": null,
+        "axis": null,
+        "id": ""
+      },
+      "right": {
+        "edges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "note": "",
+        "cx": null,
+        "cy": null,
+        "axis": null,
+        "id": ""
+      },
+      "radial": 0.25,
+      "axial": 0.15,
+      "play": 0.25,
+      "liners": false
+    }
+  }
+}
