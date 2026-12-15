@@ -1,9 +1,9 @@
-// Frameform v2.0.0. All model-space dimensions are in mm. Keep the v1
+// Frameform v2.1.0. All model-space dimensions are in mm. Keep the v1
 // path for unchanged designs. More complex fronts use independent apertures.
 Object.assign(defaults,{
   templeR:140,asym:false,span:0,splay:0,tilt:0,bend:44,nose:0,pad:0,wrap:0,bridgeStyle:'Arch',
   pd:0,pupilHeight:0,armColor:null,hinge:'fixed',play:.25,split:false,bevel:0,trace:null,mods:null,
-  brow:0,credit:''
+  brow:0,credit:'',field:null
 });
 Object.assign(fields,{
   span:['Endpiece extension',0,6,.25],templeR:['Right reach',120,160,1],
@@ -23,6 +23,7 @@ function frameHalf(p,side){
  const {w,h:height}=frameBounds(pts),h=height/2;
  const cx=p.bridge/2+w+p.rim+1+p.span,cy=h*.52,tip=cx+3.9;
  const wing=[[tip-5,cy+6.5],[tip,cy+6.5],[tip,cy-6.5],[tip-5,cy-6.5]];
+ if(p.field)wing.push(...SnapRim.shoulders(p.bridge/2,p.bridge/2+w));
  const edge=offsetLoop(pts,p.rim).map(([x,y])=>[x,y+p.brow*Math.max(0,y/(h+p.rim))**2]);
  const shell=fair(resample(hull(edge.concat(wing)),.56),25);
  const lower=shell.findIndex(([x,y])=>x<p.bridge/2+w/2 && y<h*.015);
@@ -35,7 +36,7 @@ function frameHalf(p,side){
  return {pts,w,h,cx,cy,rim,slot};
 }
 function outline(p){
- if(!p.trace&&!p.brow&&!p.nose&&!p.span&&p.bridgeStyle==='Arch'){
+ if(!p.field&&!p.trace&&!p.brow&&!p.nose&&!p.span&&p.bridgeStyle==='Arch'){
   const q=outlineV1(p);
   return {...q,lensR:flip(q.lens),slotR:flip(q.slot),cxR:q.cx,cyR:q.cy};
  }
@@ -138,6 +139,11 @@ function buildModel(p){
    }
    return bowMesh(raw,p,q);
  };
+ if(p.field){
+   const parts=SnapRim.build(p,q);
+   Object.assign(parts,armParts(p,q));
+   return {...q,front:parts.front,left:parts.left,right:parts.right,parts};
+ }
  const front=create(0),parts=p.split?{'front-rim':create(1),'rear-rim':create(-1)}:{front};
  Object.assign(parts,armParts(p,q));
  const model={...q,front,left:parts.left,right:parts.right,parts};

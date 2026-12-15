@@ -1,7 +1,0 @@
-"Part","Count","Material or supply","Preview color","Plate","X mm","Y mm","Z mm","Solid grams","Overhang projection mm2","Bed contact mm2"
-"Frame front","1","PLA","#EC531C","1","142.8","50.95","5.5","19.09","22.18","2981.63"
-"Left retainer","1","PLA","#226255","1","61.62","43.3","6.92","1.755","6.96","755.56"
-"Right retainer","1","PLA","#226255","1","61.62","43.3","6.92","1.755","6.96","755.56"
-"Left temple","1","PLA","#EC531C","1","145.35","31.8","4","4.358","149.59","665.54"
-"Right temple","1","PLA","#EC531C","1","145.35","31.8","4","4.358","149.59","665.54"
-"Assembly bond","1","Temple tabs only, after dry fit","","","","","","","",""

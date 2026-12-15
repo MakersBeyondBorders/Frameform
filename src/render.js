@@ -14,7 +14,7 @@ function prepared(m){
   for(const a of n){const h=Math.hypot(...a)||1;for(let k=0;k<3;k++)a[k]/=h}
   // On broad planar caps, preserve the normal exactly to avoid radiating
   // highlights from long, thin triangles along the bridge and side faces.
-  const axis=m.f.length>6000?2:0;
+  const axis=m.bench||m.f.length>6000?2:0;
   faceNormals.forEach((a,i)=>{
     if(Math.abs(a[axis])>.999999)for(const k of m.f[i])n[k]=a;
   });
@@ -115,7 +115,7 @@ function render(canvas,m,p,cam,moving){
     spec+=Math.max(0,1-Math.abs(rx-.59)*9)*Math.max(0,1-Math.abs(ry+.18)*5)*55;
     spec+=Math.max(0,1-Math.abs(rz+.88)*12)*15;
     const shadow=(part?0.95:1)*(1-.08*j);
-    const d=light*shadow;
+    const d=meshes[part].bench?Math.max(.85,light*shadow):light*shadow;
     dst[i]=R*d+spec; dst[i+1]=G*d*d+spec*.99; dst[i+2]=B*d*d+spec*.96;dst[i+3]=255;
   }
   for(let part=0;part<meshes.length;part++){

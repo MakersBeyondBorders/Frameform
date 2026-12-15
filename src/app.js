@@ -1,5 +1,5 @@
 const palette={'Ink':'#242527','Ember':'#ec531c','Honey':'#d19949','Pine':'#226255','Cobalt':'#3054b3','Mulberry':'#81334c','Lilac':'#b297cf'};
-const designKey='green-shoe.frameform.v2',legacyKey='green-shoe.frameform.v1',costKey=legacyKey+'.filament';
+const designKey='green-shoe.frameform.v2.1',legacyKey='green-shoe.frameform.v1',costKey=legacyKey+'.filament';
 const blank=()=>({name:'Untitled frame',...defaults,shape:null});
 const preset=()=>({...blank(),shape:defaults.shape});
 const baseCam=()=>({yaw:0.49,pitch:0.325,zoom:1,mode:'3D'});
@@ -20,7 +20,7 @@ function queueSave(){
 }
 function restore(){
   try{
-    const file=localStorage.getItem(designKey)??localStorage.getItem(legacyKey);
+    const file=localStorage.getItem(designKey)??localStorage.getItem('green-shoe.frameform.v2')??localStorage.getItem(legacyKey);
     if(file)p=parseProject(file);
     const r=JSON.parse(localStorage.getItem(costKey));
     if(r&&validRate(r))rate=r;
@@ -33,7 +33,11 @@ function freeze(){
 }
 function historyState(){$('undo').disabled=!past.length&&!pending;$('redo').disabled=!future.length}
 function change(next,live=false){
-  if(!live)freeze();
+  if(next.field){
+   const errors=SnapRim.limits(next);
+   if(errors.length){notify(errors.join(' '));refresh(false);return false}
+ }
+ if(!live)freeze();
   if(same(p,next))return;
   pending??=p;
   const rebuild=Object.keys(next).some(k=>!['name','credit','color','armColor'].includes(k)&&next[k]!==p[k])||!!next.mods;
@@ -89,7 +93,7 @@ function refresh(rebuild=true,live=false){
    const s=$(key);s.value=p[key];s.style.setProperty('--fill',100*(p[key]-min)/(max-min)+'%');
    $('n-'+key).value=p[key];
  }
- updateTools();historyState();updateStats();requestDraw(live);
+ updateTools();updateField();historyState();updateStats();requestDraw(live);
 }
 function overall(q){return Math.max(...q.outer.map(a=>a[0]))-Math.min(...q.outer.map(a=>a[0]))}
 function updateStats(){
@@ -108,6 +112,8 @@ function requestDraw(fast=false){
  cancelAnimationFrame(drawing);clearTimeout(idle);
  drawing=requestAnimationFrame(()=>{
    if(!m)measuring=false;
+   document.body.classList.toggle('fieldSingle',fieldSingle());
+   $('sizes').innerHTML=fieldSingle()?'<b>'+sideTitle(fieldSide)+' eye · Fit test</b><em></em>'+SnapRim.seat(p.field,fieldSide)+' mm pocket':m?'<b>'+sizeLabel()+'</b><em></em>'+overall(m).toFixed(1)+' mm wide':'New design';
    $('measure').setAttribute('aria-pressed',measuring);
    for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===cam.mode);
    $('hint').innerHTML='<i>'+icon(measuring?'ruler':'orbit')+'</i>'+(measuring?'Measurements in mm':'Drag to rotate');
@@ -170,7 +176,7 @@ function bindCamera(){
   if(k.startsWith('Arrow')){e.preventDefault();orbit(k==='ArrowLeft'?.15:k==='ArrowRight'?-.15:0,k==='ArrowUp'?-.15:k==='ArrowDown'?.15:0)}
   if(k==='+'||k==='=')zoom(1.15);if(k==='-')zoom(1/1.15);if(k==='Home')setView('3D');
  };
- $('zoomIn').onclick=()=>zoom(1.16);$('zoomOut').onclick=()=>zoom(1/1.16);$('home').onclick=()=>setView('3D');
+ $('zoomIn').onclick=()=>zoom(1.16);$('zoomOut').onclick=()=>zoom(1/1.16);$('home').onclick=()=>fieldSingle()?fieldCamera():setView('3D');
  $('measure').onclick=()=>{measuring=!measuring;setView(measuring?'Front':'3D',true)};
  $('expand').onclick=()=>{
    const on=document.body.classList.toggle('expanded');$('expand').setAttribute('aria-pressed',on);
@@ -180,4 +186,4 @@ function bindCamera(){
  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
  new ResizeObserver(()=>requestDraw()).observe(cv);
 }
-controls();bindCamera();restore();bindFiles();bindTools();refresh();
+controls();bindCamera();restore();bindFiles();bindTools();bindField();refresh();

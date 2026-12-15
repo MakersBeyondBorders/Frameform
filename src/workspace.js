@@ -10,14 +10,16 @@ function stopPose(){
 }
 function displayPose(){
  if(!m)return;
- if(foldAngle>0)return {front:m.front,...armParts(p,m,foldAngle)};
+ if(fieldSingle())return fieldPose();
+ if(foldAngle>0)return {...(p.field?m.parts:{front:m.front}),...armParts(p,m,foldAngle)};
  if(!exploded)return;
  const components={};
  for(const [key,part] of Object.entries(m.parts)){
    const side=key.startsWith('right')?-1:key.startsWith('left')?1:0;
    const pin=key.endsWith('-pin'),support=key.endsWith('-mount');
-   const offset=key==='front'||key==='front-rim'?0:key==='rear-rim'?-13:pin||support?-25:side?-52:22;
-   components[key]={...part,v:part.v.map(([x,y,z])=>[x+side*(support||pin?0:8),y+(pin?23:0),z+offset])};
+   const capture=key.endsWith('retainer')||key.endsWith('liner');
+   const offset=capture?(key.endsWith('retainer')?-34:key.endsWith('rear-liner')?-24:-12):key==='front'||key==='front-rim'?0:key==='rear-rim'?-13:pin||support?-25:side?-52:22;
+   components[key]={...part,v:part.v.map(([x,y,z])=>[x+side*(support||pin||capture?0:8),y+(pin?23:0),z+offset])};
  }
  return components;
 }
@@ -49,11 +51,13 @@ function styleDialog(){
  $('allShapes').querySelectorAll('button').forEach(b=>b.onclick=()=>{pickStyle(b.dataset.pick,$('suggested').checked);$('dialog').close()});
 }
 function activatePanel(name){
- currentPanel=name;
+ const prev=currentPanel;currentPanel=name;
  for(const b of document.querySelectorAll('[data-panel]'))b.setAttribute('aria-pressed',b.dataset.panel===name);
  document.querySelectorAll('.toolPage').forEach(el=>el.hidden=el.id!==name);
  if(name==='fit')$('templeFit').prepend($('c-temple'));else $('basic').append($('c-temple'));
  if(name!=='build'&&foldAngle){stopPose();requestDraw()}
+ if(name==='field'&&p.field){updateField();fieldCamera()}
+ else if(prev==='field'&&name!=='field'){stopPose();setView('3D')}
  $('scroll').scrollTop=0;
  if(innerWidth<=800)window.scrollTo(0,0);
 }
@@ -114,7 +118,7 @@ function bindTools(){
    measuring=true;setView('Front',true);
  };
  $('paper').onclick=printSheet;
- for(const k of ['gauge','rings','mockup'])$(k).onclick=()=>runExport(k);
+ for(const k of ['gauge','rings','mockup'])$(k).onclick=()=>k==='rings'&&p.field?fieldDialog():runExport(k);
  $('explode').onclick=()=>{
   const on=!exploded;stopPose();exploded=on;setView('3D');$('explode').setAttribute('aria-pressed',on);
  };
@@ -145,7 +149,7 @@ function animateHinge(){
  anim=requestAnimationFrame(tick);
 }
 function collisionsAt(a){
- return foldCollision({front:m.front,...armParts(p,m,a)});
+ return foldCollision({...(p.field?m.parts:{front:m.front}),...armParts(p,m,a)});
 }
 function checkPose(){
  const collisions=collisionsAt(foldAngle);updatePose();

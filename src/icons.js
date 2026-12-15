@@ -1,4 +1,5 @@
 const paths={
+ snap:'M5 4h14q3 0 3 3l-2 10q-1 3-4 3H8q-3 0-4-3L2 7q0-3 3-3ZM7 8h10l-1 8H8ZM12 1v5m0 12v5',
  library:'M3 4h4v16H3zM10 4h3v16h-3zM15 5l4-1 3 15-4 1z',
  trace:'M5 15C5 8 8 5 15 5M9 19c6 0 10-5 10-10M3 14h6v6H3zM15 3h6v6h-6z',
  face:'M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4M3 15v4a2 2 0 0 0 2 2h4m6 0h4a2 2 0 0 0 2-2v-4M8 8v2m8-2v2m-8 5q4 4 8 0',

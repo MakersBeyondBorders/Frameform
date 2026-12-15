@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>Frameform · 3D Eyeglass Frame Designer</title>
+<title>Frameform v2.1.0 · 3D Eyeglass Frame Designer</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cpath fill='none' stroke='%23ff5721' stroke-width='6' d='M4 16H19V26Q19 34 11 34T4 26ZM30 16H46V26Q46 34 38 34T30 26ZM19 20H30'/%3E%3C/svg%3E">
 <style>
 /*STYLES*/
@@ -64,6 +64,7 @@
     <div id="tabs" aria-label="Design tools">
     <button data-panel="design" aria-pressed="true"><i data-icon="pen"></i>Design</button>
     <button data-panel="fit" aria-pressed="false"><i data-icon="ruler"></i>Fit</button>
+    <button id="fieldTab" data-panel="field" aria-pressed="false" title="Field Mode · Snap-in lenses"><i data-icon="snap"></i>Field</button>
     <button data-panel="build" aria-pressed="false"><i data-icon="cube"></i>Build</button>
     </div>
     <button id="advice" hidden></button><div id="scroll">
@@ -97,6 +98,7 @@
        </section>
        <div class="group actions2"><button id="paper" class="bordered">Paper template</button><button class="bordered" id="mockup">Light fit print</button></div>
      </div>
+     <div id="field" class="toolPage" hidden></div>
      <div id="build" class="toolPage" hidden>
        <section class="group">
         <div class="row"><h2>Hinge</h2><button id="test" class="muted"><i data-icon="download"></i>Test kit</button></div>
@@ -122,7 +124,7 @@
   </aside>
 </main>
 <footer>
-  <div class="credits">Green Shoe Garage <span>·</span> <span>Frameform v2.0.0</span></div>
+  <div class="credits">Green Shoe Garage <span>·</span> <span>Frameform v2.1.0</span></div>
   <div id="stats"><span id="parts"><i data-icon="cube"></i>3 parts</span><span id="mass"></span><button id="cost" title="Edit filament price and density"></button></div>
 </footer>
 <dialog id="dialog" aria-labelledby="dialogTitle">

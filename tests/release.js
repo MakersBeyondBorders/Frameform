@@ -2,7 +2,7 @@
 const fs=require('node:fs'), assert=require('node:assert/strict');
 const html=fs.readFileSync(process.argv[2]||__dirname+'/../dist/index.html','utf8');
 const script=html.split('<script>')[1].split('</script>')[0];
-assert(html.includes('Frameform v2.0.0'));
+assert(html.includes('Frameform v2.1.0'));
 assert(!/(<script [^>]*src=|<link rel="stylesheet"|fetch\(|XMLHttpRequest)/.test(html));
 new Function(script);
 const code=script.slice(script.indexOf('// Frameform geometry.'),script.indexOf('controls();bindCamera();restore();'));

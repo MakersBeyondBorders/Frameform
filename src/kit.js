@@ -8,6 +8,14 @@ function pack(all=true,solids){
  if(all){
    const set=solids||getSolids();
    for(const [key,mesh] of Object.entries(set))files[key+'.stl']=binarySTL(mesh);
+   if(p.field){
+     files['field/ASSEMBLY.txt']=fieldInstructions(p);
+     for(const side of ['left','right']){
+       const q=SnapRim.eye(p,m,side);
+       files['field/'+side+'-assembly.svg']=fieldMap(side);
+       files['field/'+side+'-blank.stl']=binarySTL(printMesh(SnapRim.blank(p,q),'front'));
+     }
+   }
    files['outline.svg']=outlineSVG(m);
    Object.assign(files,factoryFiles(set));
  }
@@ -60,7 +68,7 @@ function exportModal(){
  }
  const minWall=checkWalls(m,p);
  const clash=p.hinge==='fixed'?[]:collisionsAt(180);
- const warn=(minWall<1.6?'Thin wall near an opening. Increase rim width. ':'')+
+ const warn=(p.field?'Bench prototype. Use Field to test one eye. Wall estimate excludes catch windows. ':'')+(minWall<1.6?'Thin wall near an opening. Increase rim width. ':'')+
  (clash.length?'Folded parts intersect. Try shorter temples or a wider front. ':'')+
  (p.split?'Separate rim halves need additional retention. ':'')+
  (p.wrap?'Check bowed surfaces for supports. ':'');

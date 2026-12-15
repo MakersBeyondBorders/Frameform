@@ -1,0 +1,37 @@
+#tabs{gap:3px;padding-inline:12px}
+#tabs button{min-width:0;gap:5px;font-size:14px;padding:0 4px}
+#tabs button i svg{width:16px}
+#tabs #fieldTab.is-field i{color:#16705a}
+#field h2{font-size:18px;letter-spacing:-.55px}
+#field .group{padding-block:17px}
+#field p{font-size:15px;line-height:1.5;margin:13px 0}
+#field p.small{font-size:14px;line-height:1.45;margin:10px 0;color:#535451}
+#field .row{justify-content:space-between}
+.fd-tag{font-size:13px;line-height:1.5;background:#e5f4ec;color:#175644;padding:3px 8px;border-radius:7px;font-weight:700}
+.fd-art{margin:16px 0;background:#f1f6f4;border-radius:13px;padding:9px 7px}
+.fd-art svg{display:block;width:100%;height:auto}
+#field .choice{margin-top:11px}
+#field .choice button{padding-inline:4px}
+#field .fd-meta{margin:12px 0;display:grid;gap:5px;overflow-wrap:anywhere}
+#field .fd-meta strong{font-size:17px;letter-spacing:-.3px}
+#field .fd-meta span{font-size:14px;color:#4a5956}
+#fd-start,#fd-kit,#fd-off,#fd-ring{width:100%;padding:12px;font-size:15px}
+#fd-off,#fd-ring{margin-top:9px;font-size:14px}
+#fd-problem:empty{display:none}
+#fd-problem:not(:empty){padding:10px 12px;border-radius:8px;color:#763611;background:#fff0e6;font-size:14px}
+#field .fd-fields{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0}
+#field .fd-fields label{display:block;font-size:14px}
+#field .ffselect{margin-top:5px;font-size:14px;appearance:auto;background:none;padding:9px 3px}
+#field .fd-check{font-size:14px;min-height:34px}
+#field summary{min-height:40px;justify-content:flex-start;color:#14614e}
+#field summary:before{content:'+';font-size:20px}
+#field details[open] summary:before{content:'−'}
+#fd-caution,.fieldGuide{white-space:pre-line}
+dialog:has(#fd-guide){width:min(790px,93vw)}
+#fd-guide{font-size:15px}
+body.fieldSingle #stage #measure,body.fieldSingle #stage #explode{display:none}
+body.fieldSingle #identity{max-width:calc(100% - 95px)}
+@media(max-width:375px){#tabs button{padding:0 2px;gap:3px}#tabs{gap:1px;padding-inline:6px}#field .fd-fields{grid-template-columns:repeat(2,minmax(0,1fr))}#field .fd-tag{font-size:12px}#field .actions2 button{padding-inline:3px}}
+@media(max-width:340px){#tabs button i{display:none}}
+
+.fd-map{overflow-x:auto}.fd-map svg{width:100%;min-width:615px;height:auto}

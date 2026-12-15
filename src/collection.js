@@ -11,7 +11,7 @@ const ffCollection=(()=>{
    if(typeof text!=='string'||text.length>max||/[\x00-\x1F\x7F]/.test(text)||(required&&!text.trim()))throw Error('Check names and credits. Use plain text within the displayed limits.');
    return text.trim();
  }
- const validate=d=>parseProject(JSON.stringify({app:'Frameform',version:'2.0.0',schema:2,units:'mm',design:d}));
+ const validate=d=>parseProject(JSON.stringify({app:'Frameform',version:'2.1.0',schema:d.field?3:2,units:'mm',design:d}));
  function measures(d){
    return Object.fromEntries(fitKeys.filter(k=>Object.hasOwn(d,k)).map(k=>[k,d[k]]));
  }
@@ -119,7 +119,7 @@ const ffCollection=(()=>{
    if(!locks.color)out.color=one(Object.values(palette).filter(c=>c!==design.color));
    if(!locks.armColor)out.armColor=one([...Object.values(palette),null].filter(c=>c!==design.armColor));
    for(const k of ['rim','depth']){
-     if(locks[k])continue;
+     if(locks[k]||design.field)continue;
      const [,lo,hi,step]=fields[k];
      const values=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>+(lo+step*i).toFixed(3));
      out[k]=one(values.filter(v=>v!==design[k]))??design[k];
@@ -274,7 +274,7 @@ const ffCollection=(()=>{
        write(db=>db.frames.push({...frame,name,favorite:false,revs:[{at:Date.now(),design}]}));
        filter=frame.group;liked=false;gallery('Saved '+name+' as a separate frame.');
      });
-     act('project',()=>download({app:'Frameform',version:'2.0.0',units:'mm',schema:2,design:designOf(frame,rev())},'Frameform-v'+(rev()+1)+'.frameform'));
+     act('project',()=>download({app:'Frameform',version:'2.1.0',units:'mm',schema:designOf(frame,rev()).field?3:2,design:designOf(frame,rev())},'Frameform-v'+(rev()+1)+'.frameform'));
      act('share',()=>download({...empty(),frames:[frame]},'Frameform-History'));
    }
    function compare(){
@@ -314,6 +314,7 @@ const ffCollection=(()=>{
        act('remove'+i,()=>remove('fits',i));
        act('apply'+i,()=>{
          const values={...f.values};
+         if(p.field){delete values.wrap;delete values.pad}
          if(p.trace){delete values.width;delete values.height}
          use({...p,...values});
        });
@@ -322,7 +323,7 @@ const ffCollection=(()=>{
    function ideas(){
      tab=tabs[2];
      const master=p.shape?p:{...p,shape:preset().shape};
-     const options=[['shape','Shape'],['color','Front color'],['armColor','Arm color'],['rim','Rim width'],['depth','Depth']];
+     const options=[['shape','Shape'],['color','Front color'],['armColor','Arm color'],['rim','Rim width'],['depth','Depth']].filter(([k])=>!master.field||!['depth','rim'].includes(k));
      const locks={shape:!!master.trace,color:false,armColor:false,rim:true,depth:true};
      show('<h3>Lock what you like</h3>'+text('Checked settings stay fixed. Each shuffle creates new variations without changing your workspace.'+(master.trace?' Your custom lens contour stays locked.':'')+(!p.shape?' Starting with your current measurements.':''))+
        tool(options.map(([key,label])=>check('lock-'+key,label,locks[key],key==='shape'&&master.trace)).join(''))+
@@ -347,7 +348,7 @@ const ffCollection=(()=>{
    function transfer(){
      tab=tabs[3];
      const {frames,fits:savedFits}=state.data;
-     show('<h3>Share designs</h3>'+text('A collection includes frame dimensions, traced contours, credits, favorite status and saved versions. Named fit profiles are only included in a full backup. Check personal measurements and reuse terms before sharing.')+
+     show('<h3>Share designs</h3>'+text('A collection includes frame dimensions, applied lens records, traced contours, credits, favorite status and saved versions. Named fit profiles are only included in a full backup. Check personal measurements and reuse terms before sharing.')+
        '<label>Collection<select id="ffg-source">'+opt('','All collections')+categories()+'</select></label>'+
        tool(btn('download','Export frames','action',frames.length?'':'disabled')+btn('backup','Full backup','bordered',frames.length||savedFits.length?'':'disabled'))+
        '<h3>Import a collection or project</h3>'+text('Open a Frameform JSON file. Imported items are added alongside your saved designs. Name conflicts receive a number.')+

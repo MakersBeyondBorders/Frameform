@@ -1,8 +1,31 @@
-# Frameform v2.0.0 verification
+# Frameform v2.1.0 verification
 
 December 15, 2026 • Green Shoe Garage
 
-## Six development batches
+## Field Mode checks in 2.1.0
+
+| Check | Result and scope |
+| --- | --- |
+| Solids and interference | 24 shapes × 3 configurations, plus six one-eye fixtures. Independent float32 checks covered 718 meshes (702 uncached) and 3,560 component pairs (838 Boolean intersections). Zero failures. The fixtures include dummy blanks, different gaps, unequal edges, fixed arms, printed hinges and optional liners. |
+| Insertion | The first left-eye trial cleared 25 sampled positions with the spring tip displaced inward up to 0.9 mm during seating. The rigid control collided at 2 degrees of tilt (1.417 mm³). The test prescribes displacement. It cannot predict actual force, strain, creep, fatigue or clearance between poses. |
+| File formats | 19 exported specimen and assembly STLs passed additional mesh checks across the sample, complete frame and liner trial. lib3mf loaded the baseline five-piece test plate, five-piece frame plate and the two plates of the liner case with zero warnings. ezdxf reported no audit errors for the example frame. |
+| Workspace | The bundled editor ran in jsdom with a canvas renderer. Tested four preview states, independent measurements, stock, liner and clearance controls, undo, restore, stable test-log ID, tracing entry and export dialogs. Also exercised storage fallback and rejection of malformed records. The interactive browser preview was occupied by another project, so these checks do not establish desktop or phone layout or camera behavior for 2.1. |
+| Limits | No physical print or lens was tested. No lens bevel, curved seat or rotational key is inferred from a traced outline. Reference measurements are for inspection. |
+
+For the additional test commands, use the dependencies under **Reproduce**. Supply an existing directory to the workflow command to save four canvas views. The release command also writes a separate liner test archive for internal checks.
+
+```sh
+python3 build.py
+node tests/records-test.cjs
+mkdir -p previews
+node tests/field-workflow.cjs previews
+node tests/field-release.cjs kits
+node tests/field-geometry.cjs assemblies.json all
+python3 tests/verify_field.py assemblies.json
+python3 tests/insertion.py assemblies.json
+```
+
+## Six development batches in 2.0.0
 
 | Batch | Delivered | Remaining physical or operational check |
 | --- | --- | --- |
@@ -13,7 +36,7 @@ December 15, 2026 • Green Shoe Garage
 | 5. Preview and collection | Local portrait and optional camera, point placement, comparison PNG, design versions, fit profiles, remix, shuffle, gallery and file exchange | Check cameras in actual target browsers. Transfer is local and file-based. |
 | 6. Fabrication | Bed and material settings, 3MF plates, faceted STEP, DXF, STL, BOM, build sheet, test records and standalone release | Confirm slicer results, toolpaths, actual material cost, cross-printer repeatability and physical test results |
 
-## Evidence
+## Historical evidence for 2.0.0
 
 | Test | Result |
 | --- | --- |

@@ -259,7 +259,7 @@ const LensLab=(()=>{
   return {validate,fit,curve,normalize,ccw,checkLoop,bounds,radial,rotate,projective,rectify,edges,dxf,svg,vector,exportVector,clone,range,round};
 })();
 function validateTrace(trace){return LensLab.validate(trace)}
-function reclaimDialog(){
+function reclaimDialog(selectedEye){
  if(!m){notify('Choose a frame shape before editing its openings.');return}
  const L=LensLab, root=$('dialog'), id=s=>$('rl'+s), err=msg=>{throw Error(msg)};
  const make=(side,q)=>{
@@ -278,7 +278,7 @@ function reclaimDialog(){
    right=make('right',m.lensR?flip(m.lensR):m.lens);
  }catch(e){problem('Cannot load curve',e.message);return}
  const start={left,right};
- let state=JSON.parse(JSON.stringify(start)),side='left',selected=0,linked=p.trace?p.trace.linked:true;
+ let state=JSON.parse(JSON.stringify(start)),side=selectedEye==='right'?'right':'left',selected=0,linked=p.field?false:p.trace?p.trace.linked:true;
  let photo=null,drag=null,pendingImage=0,graphMap=null,undo=[],isOpen=true;
  const d=()=>state[side],other=()=>side==='left'?'right':'left';
  const copy=x=>JSON.parse(JSON.stringify(x));
@@ -329,13 +329,13 @@ function reclaimDialog(){
         two(labelNum('Offset','Allowance',0,-1,1,.01),labelNum('Angle','Rotation °',0,-180,180,.1))+
         '<div class="rlTools">'+btn('Flip','Flip horizontally')+btn('Refit','Refit curve')+'</div>'+
         '<p class="small">Positive allowance expands the opening on each side. Both eyes are shown with the nose at left.</p>'+
-        '<h3>Rim groove <span>both eyes · mm</span></h3>'+
+        '<div '+(p.field?'hidden':'')+'><h3>Rim groove <span>both eyes · mm</span></h3>'+
         two(labelNum('Groove','Depth',p.groove,0,.8,.1),labelNum('Bevel','Center shift',p.bevel||0,-.5,.5,.1))+
-        '<p class="small">Positive shift moves the V toward the front face.</p>'+
+        '<p class="small">Positive shift moves the V toward the front face.</p></div>'+
         '<details><summary>Lens record &amp; files</summary>'+
         labelNum('Edge','Edge thickness, mm',0,0,20,.01)+
         '<label>Reference mark<input type="text" maxlength="80" id="rlNote" placeholder="e.g. notch at top, left eye"></label>'+
-        '<p class="small">The record stays with this eye. Thickness is for reference only. Enter 0 if unknown.</p>'+
+        '<p class="small">The record stays with this eye. Thickness here is only a note. Enter four edge measurements under Field → Lens &amp; stock.</p>'+
         '<div class="rlTools">'+btn('Svg','Save SVG')+btn('Dxf','Save DXF')+'</div></details>'+
       '</div><div class="rlControls" id="rlPhotoGuide" hidden>'+
        '<h3>Photo scale <span>mm</span></h3>'+
@@ -367,7 +367,7 @@ function reclaimDialog(){
      const groove=read('Groove','Groove depth',0,.8),bevel=read('Bevel','Center shift',-.5,.5);
      const updated={...p,trace:validateTrace(trace),groove,bevel};
      if(change(updated)===false)return false;
-     notify('Custom openings locked. Check each eye with a test rim.');
+     notify(p.field?'Outline locked. Recheck the lens marks and edge measurements in Field.':'Custom openings locked. Check each eye with a test rim.');
    }catch(e){message(e.message,true);return false}
  },'action']);
  dialog('Lens outlines',content,actions);

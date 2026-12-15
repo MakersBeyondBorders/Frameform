@@ -1,10 +1,19 @@
-# Frameform v2.0.0
+# Frameform v2.1.0
 
 Green Shoe Garage • Eyeglass frame designer • December 15, 2026
 
 Open **dist/index.html** in a current desktop browser or copy the contents of **dist/** into any static web directory. This single HTML file includes the editor, 3D models, examples, font, local face detection and export tools. No build step, server code, account or external assets are needed to self-host it. Serve over HTTPS for the optional camera. If camera access is unavailable, choose a portrait file.
 
-## Try a design
+## First snap test
+
+1. Open **examples/Field-trial.frameform.json** with **File → Open project**, or choose a shape and select **Field → Enable Field Mode**. This conversion keeps the outline, sets a flat 6 mm rim and a depth of at least 5.5 mm, and removes grooves, split fronts, integral pads and accessories. Save the original or use Undo to recover it.
+2. Choose **Left eye → Download test kit**. Read **START-HERE.txt** and **assembly-map.svg**. The sample uses a 51 × 39 mm opening, a 2 mm non-optical blank, and no liners. Print **pocket.stl**, **left-blank.stl** and **ring-2-250um.stl** at actual size in millimeters. Use the same material and settings for each comparison. Check slicer layers at each catch shoulder to ensure the printer can distinguish the 0.10 mm steps.
+3. Set the pocket face down on a soft support. The blank should drop in freely. Tilt the ring, pass both hooks through the nasal slots, slide toward the nose, pinch the spring tongue inward and lower the temple end. Release, then inspect all three shoulders from the front. To remove, press the recessed temple catch inward from the front and lift the temple end first. Never push on the blank. Stop if anything binds.
+4. Record the fit in **bench-log.csv**. One, two or three small holes near the nose identify 0.15, 0.25 or 0.35 mm of catch clearance. Compare on the same pocket. **Side gap** and **Face gap** independently adjust the pocket and space above the edge. If the blank itself does not fit, address the underlying geometry. Reject cracking, stress marks, loose engagement, movement and rotation. Check push-out, repeated release, heat and creep on a bench.
+5. For other samples choose the wearer's eye, **Trace lens** to capture a calibrated outline, then **Lens & stock** to record four edge measurements and optional center and orientation marks. Test each eye separately. The printed ledges are flat and use the thickest measured edge. Curvature and bevels are outside this model. Marks provide references only. A circular lens can rotate. Flexible liners add a separate 0.6 mm layer to each face. Regenerate the test kit after any change.
+6. **Replacement ring** exports the selected eye and gap. **Export → Download ZIP** makes the full prototype and both rings. Frame joints have separate assembly requirements. Bench tests and optician review are still required. No lens, universal adapter or validated prescription fitting is supplied.
+
+## Standard frames
 
 1. Open **Collection**. On a narrow screen, look in **File**. Select **Workbench** to try a frame with printed hinges. If you already have saved designs, choose **Examples** first. **Copper traces**, **Chip** and **Gear train** show three accessory combinations.
 2. Choose **Design** to browse all 24 shapes, change colors, set dimensions, or add accessories. Drag to rotate, scroll or pinch to zoom, or focus the preview and use arrow keys, plus, minus and Home. **Measure** shows front dimensions. **Exploded view** separates the components.
@@ -45,7 +54,7 @@ Workbench estimates **21.4 g**, about **$0.43** at $20/kg and 1.24 g/cm³, for t
 
 The app processes images locally. It does not send photos or designs to a service. The editable project stores contours, dimensions and design settings. Portraits and source photos are excluded. Check measurements and credits before sharing JSON or a comparison image.
 
-Autosave covers one workspace per browser and origin. **File → New frame** starts empty. Reset restores the default frame. Undo and redo apply within the session. **Save project JSON** backs up the workspace. **Open project** accepts Frameform v1 and v2 JSON. The first v2 launch looks for v1 autosave and leaves that original slot intact. **Collection → Transfer → Full backup** includes saved frames, revision history and fit profiles. Import **examples/Green-Shoe-Collection.json** there to add the four examples to your saved gallery. The gallery is local. Share files explicitly. Browser data can be cleared or unavailable, especially in private windows or with local files.
+Autosave covers one workspace per browser and origin. **File → New frame** starts empty. Reset restores the default frame. Undo and redo apply within the session. **Save project JSON** backs up the workspace. **Open project** accepts Frameform v1 and v2 JSON. Frameform 2.1 reads earlier v2 and v1 autosaves on first use and writes a separate workspace. Field projects use schema 3 and require version 2.1 or later. Save lens stock separately using the transfer controls in Lens & stock. Keep stock identifiers anonymous. Project files and test kits may include lens measurements and notes. **Collection → Transfer → Full backup** includes saved frames, revision history and fit profiles. Import **examples/Green-Shoe-Collection.json** there to add the four examples to your saved gallery. The gallery is local. Share files explicitly. Browser data can be cleared or unavailable, especially in private windows or with local files.
 
 ## Physical validation still required
 

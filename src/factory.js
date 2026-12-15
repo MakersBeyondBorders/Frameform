@@ -2,7 +2,7 @@
 // files retain nominal dimensions. Only the nested 3MF plates use calibration.
 const fabrication = (() => {
  const id='green-shoe.frameform.factory.v2';
- const version='Frameform v2.0.0';
+ const version='Frameform v2.1.0';
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const numeric=(x,d=2)=>Number(x.toFixed(d));
  const xmlNum=x=>String(numeric(x,9));
@@ -47,15 +47,24 @@ const fabrication = (() => {
   return {FRAME:m.outer,LEFT_LENS:m.lens,RIGHT_LENS:m.lensR||flip(m.lens),LEFT_TAB:m.slot,RIGHT_TAB:m.slotR||flip(m.slot)};
  }
  function dxf(){
-  const layers=Object.entries(loops()).filter(([,a])=>a?.length);
+  const outlines=loops();
+  if(p.field){
+    for(const side of ['left','right']){
+      const e=SnapRim.eye(p,m,side),prefix=side.toUpperCase()+'_';
+      const cut=(name,q)=>outlines[prefix+name]=side==='right'?flip(q):q;
+      cut('POCKET',e.pocket);cut('APERTURE',e.opening);
+      e.hooks.forEach((k,i)=>{cut('SLOT_'+(i+1),k.lower);cut('RECESS_'+(i+1),k.upper)});
+    }
+  }
+  const layers=Object.entries(outlines).filter(([,a])=>a?.length);
   let a=[];
   const emit=(...words)=>a.push(...words);
   emit(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1015',9,'$INSUNITS',70,4,9,'$MEASUREMENT',70,1,0,'ENDSEC',
        0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',5,'A',100,'AcDbSymbolTable',70,layers.length);
-  layers.forEach(([key],i)=>emit(0,'LAYER',5,(32+i).toString(16),330,'A',100,'AcDbSymbolTableRecord',100,'AcDbLayerTableRecord',2,key,70,0,62,[7,5,3,1,1][i],6,'CONTINUOUS'));
+  layers.forEach(([key],i)=>emit(0,'LAYER',5,(32+i).toString(16),330,'A',100,'AcDbSymbolTableRecord',100,'AcDbLayerTableRecord',2,key,70,0,62,[7,5,3,1,1,4,6][i%7],6,'CONTINUOUS'));
   emit(0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
   layers.forEach(([name,pts],i)=>{
-    emit(0,'LWPOLYLINE',5,(48+i).toString(16),100,'AcDbEntity',8,name,100,'AcDbPolyline',90,pts.length,70,1);
+    emit(0,'LWPOLYLINE',5,(80+i).toString(16),100,'AcDbEntity',8,name,100,'AcDbPolyline',90,pts.length,70,1);
     for(const [x,y] of pts)emit(10,xmlNum(x),20,xmlNum(y));
   });
   emit(0,'ENDSEC',0,'EOF','');
@@ -202,7 +211,7 @@ DATA;
    const mesh=factor===1?raw:{v:raw.v.map(a=>a.map(x=>x*factor)),f:raw.f};
    const {size,volume}=validate(key,mesh);
    const overhang=hanging(mesh,s);
-   const flexible=/(nose-pad|tip-cushion)$/.test(key)||(p.hinge==='flexure'&&['left','right'].includes(key))||(p.hinge==='snap'&&key.endsWith('-pin'));
+   const flexible=/(nose-pad|tip-cushion|liner)$/.test(key)||(p.hinge==='flexure'&&['left','right'].includes(key))||(p.hinge==='snap'&&key.endsWith('-pin'));
    const stock=flexible?'Flexible stock':s.material;
    parts.push({key,mesh,color:factoryColor(key),stock,size,volume,...overhang});
   }
@@ -211,6 +220,7 @@ DATA;
   const grams=deposit*rate.density/1000;
   const minutes=deposit/s.flow/60+s.delay*plates.length;
   const w=ligament()*factor,issues=[];
+  if(p.field)issues.push('Snap-in prototype. Test a dummy blank first. The wall estimate excludes catch windows. Check each latch, the spring gap and the seat ledges separately.',...fieldWarnings(p));
   if(oversize.length)issues.push('No automatic placement for '+oversize.join(', ')+'. Use a larger bed or review the STL in your slicer.');
   if(parts.some(b=>b.stock==='Flexible stock'))issues.push('Flexible pieces are on a separate plate. Assign a suitable stock and check its own density, shrinkage and settings. Estimates use one reference spool throughout.');
   if(parts.some(b=>b.key.endsWith('-plaque'))&&s.nozzle>0.48)issues.push('The plaque design uses a 0.48 mm grid. Review the fine detail with a smaller nozzle.');
@@ -224,7 +234,7 @@ DATA;
   return {s,parts,plates,oversize,grams,minutes,price:grams*rate.price/1000,w,issues,ref:mark(s),factor};
  }
  function extras(){
-  const list=[['Assembly bond',1,'Material-compatible bond after dry fit']];
+  const list=[['Assembly bond',1,'Temple tabs only, after dry fit']];
   if(p.mods?.tips==='ring')list.push(['Breakaway cord',1,'Supply separately, check attachment']);
   if(p.hinge==='screw')list.push(['M2 through bolt',2,'Choose length for lug stack and locknut'],['M2 locknut',2,'Check thread engagement']);
   if(p.hinge==='filament')list.push(['1.75 mm filament pivot',2,'Cut and confirm retention per hinge notes']);
@@ -311,7 +321,7 @@ DATA;
   <h1>${escape(p.name)}</h1><p class="instructions">Use the browser’s Print command to save this report as PDF.</p>
   <p>${escape(p.shape)} · ${escape(p.hinge||'fixed')} · ${new Date().toISOString().slice(0,10)} UTC</p>
   <h2>Nominal profile · mm</h2><div class="figure">${drawing()}</div>
-  <p class="small">The flat pattern shows the total outline width, each opening and the bridge. Left and right follow the wearer. Use the labeled dimensions. This drawing is not a lens template.</p>
+  <p class="small">The flat pattern shows the total outline width, nominal lens outlines and the bridge. Left and right follow the wearer. Use the labeled dimensions. This drawing is not a lens template.</p>
   <p>Rim ${p.rim} mm · Front depth ${p.depth} mm · Groove ${p.groove} mm · Tab clearance ${p.gap} mm per side</p>
   <h2>Bill of materials · ${escape(s.material)}</h2>
   <table><thead><tr><th>Part · one each</th><th>Plate</th><th>Size on plate before rotation (mm)</th><th>Solid g</th></tr></thead><tbody>
@@ -324,6 +334,7 @@ DATA;
   <div class="figure">${assemblyDrawing()}<p class="small">Exploded assembly · front facing the viewer · external hardware excluded</p></div>
   <h2>Fit and assembly</h2>
   <p>Print a joint sample first. Deburr rough surfaces and inspect layer bonding. Check alignment and free movement before bonding the stationary tabs to the front. Keep all adhesive away from optical surfaces.</p>
+  ${p.field?'<h2>Snap-in retention</h2><div style="white-space:pre-line">'+escape(fieldSummary(p,'left')+'\n\n'+fieldSummary(p,'right')+'\n\n'+fieldInstructions(p))+'</div>':''}
   <p>${escape(hingeHelp(p))}</p>${p.mods&&typeof modularHelp==="function"?"<p>"+escape(modularHelp(p)).replaceAll("\n","<br>")+"</p>":""}
   <h2>Plate setup</h2><p>${s.x} × ${s.y} × ${s.z} mm · ${s.edge} mm edge · ${s.gap} mm spacing · ${s.nozzle} mm nozzle · ${s.layer} mm layers</p>
   ${q.oversize.length?'':'<div class="plates">'+q.plates.map((a,i)=>'<div>'+plateSVG(q,a)+'<small>Plate '+(i+1)+' · '+escape(a[0].stock)+' · bounding boxes</small></div>').join('')+'</div>'}
